@@ -90,16 +90,6 @@ def _validate_people(record):
                 % (record._fields[name].string, 'ذكر' if expected == 'male' else 'أنثى')
             )
 
-    for person_field, father_field in (record._family_pairs or []):
-        person, father = record[person_field], record[father_field]
-        if not person or not father:
-            continue
-        if person.gender != 'male':
-            continue
-        if not person.family_name or not father.family_name:
-            raise ValidationError('الرجاء إدخال الاسم العائلي في جهة الاتصال قبل حفظ الشهادة.')
-        if person.family_name.strip().casefold() != father.family_name.strip().casefold():
-            raise ValidationError('يجب أن يتطابق الاسم العائلي للرجل مع اسم والده.')
 
 
 def _validate_locations(record):
@@ -156,7 +146,6 @@ class ParishPeopleMixin(models.AbstractModel):
     _name = 'parish.people.mixin'
     _description = 'People validation'
     _gender_map = {}
-    _family_pairs = []
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -318,7 +307,6 @@ class ParishBaptism(models.Model):
     issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
     issue_place = _location('حررت في', 'issue_city_id')
     issue_date = _date('تاريخ التحرير')
-    _family_pairs = [('name', 'father')]
 
     _location_map = {
         'parish': 'city_id', 'birth_place': 'birth_city_id',
@@ -410,7 +398,6 @@ class ParishFreeStatus(models.Model):
     young_man = _person('على الشاب', 'male')
     man_town_city_id = fields.Many2one('parish.city', 'مدينة الشاب')
     man_town = _location('من بلدة (الشاب)', 'man_town_city_id')
-    _family_pairs = [('name', 'father')]
 
     _location_map = {
         'parish': 'city_id', 'church': 'church_city_id',
@@ -522,7 +509,6 @@ class ParishMarriage(models.Model):
     permit_no = fields.Char('رقم الإذن', required=True)
     permit_date = _date('تاريخ الإذن')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
-    _family_pairs = [('name', 'groom_father')]
 
     _location_map = {
         'groom_birth_place': 'groom_birth_city_id',
@@ -592,7 +578,6 @@ class ParishDeath(models.Model):
     priest = _person('الكاهن المجنِّز', 'male')
     issue_date = _date('تاريخ التحرير')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
-    _family_pairs = [('name', 'father')]
 
     _location_map = {
         'birth_place': 'birth_city_id', 'death_place': 'death_city_id',

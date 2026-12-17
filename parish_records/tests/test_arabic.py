@@ -95,12 +95,26 @@ class TestParishRecords(TransactionCase):
         with self.assertRaises(ValidationError):
             self.env['parish.death'].create(vals)
 
-    def test_mans_family_name_matches_father(self):
+    def test_family_name_rule_removed(self):
         vals = self._values()
-        vals['name'] = self._partner('رجل', gender='male', family_name='أ').id
-        vals['father'] = self._partner('أب', gender='male', family_name='ب').id
-        with self.assertRaises(ValidationError):
-            self.env['parish.death'].create(vals)
+        man = self._partner('رجل', gender='male', family_name='أ')
+        father = self._partner('أب', gender='male', family_name='ب')
+        vals['name'] = man.id
+        vals['father'] = father.id
+        record = self.env['parish.death'].create(vals)
+        self.assertEqual(record.name, man)
+
+    def test_latin_name_is_transliterated_without_company(self):
+        partner = self.env['res.partner'].create({
+            'name': 'John',
+            'family_name': 'Doe',
+            'company_name': 'Company Inc',
+        })
+        label = dict(partner.with_context(
+            parish_certificate_name=True
+        ).name_get())[partner.id]
+        self.assertEqual(label, 'جون دو')
+        self.assertNotIn('Company', label)
 
     def test_place_city_must_match(self):
         vals = self._values()
