@@ -10,7 +10,7 @@ ARABIC = re.compile(r'[\u0621-\u065F\u0660-\u0669\u0670-\u06D3\u060C\u061B\u061F
 class ParishArabicMixin(models.AbstractModel):
     _name = 'parish.arabic.mixin'
     _description = 'Arabic-only text'
-    signature = fields.Image('التوقيع', max_width=200, max_height=200)
+    signature = fields.Image('التوقيع', max_width=200, max_height=200, required=True)
 
     @api.model_create_multi
     def create(self, vals_list):

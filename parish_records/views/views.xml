@@ -20,7 +20,7 @@
  <div class="pr_row"><span>مكان وتاريخ العماد والتثبيت</span><field name="baptism_place"/><field name="baptism_date" options="{'numeric': true}"/></div>
  <div class="pr_row"><span>الكاهن المعمِّد</span><field name="priest"/></div>
  <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town"/><span>للاعتماد عليها عند الاقتضاء</span></div>
- <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date" options="{'numeric': true}"/><b>التوقيع</b><field name="signature" widget="signature" class="pr_sign"/></div>
+ <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date" options="{'numeric': true}"/><b>التوقيع</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
 </sheet></form></field></record>
 
 <!-- مطلق حال -->
@@ -43,7 +43,7 @@
  <div class="pr_row"><span>العرّابة:</span><field name="godmother"/></div>
  <div class="pr_row pr_text"><span>لا يزال حتى تاريخه غير مرتبط(ة) بعهد خطبة أو عقد زواج ولا يمنع زواجه(ا) مانع (٢) من</span><field name="impediment"/></div>
  <p class="pr_center">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p>
- <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date" options="{'numeric': true}"/><b>التوقيع</b><field name="signature" widget="signature" class="pr_sign"/></div>
+ <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date" options="{'numeric': true}"/><b>التوقيع</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
  <div class="pr_row pr_half"><span>خادم رعية</span><field name="parish"/></div>
  <div class="pr_row"><field name="needs_permit"/><span>(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div>
  <div invisible="not needs_permit">
@@ -79,7 +79,7 @@
  <div class="pr_row"><span>رقم الإذن</span><field name="permit_no"/></div>
  <div class="pr_row"><span>تاريخ الإذن</span><field name="permit_date" options="{'numeric': true}"/></div>
  <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
- <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="signature" class="pr_sign"/></div>
+ <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
 </sheet></form></field></record>
 
 <!-- بيان وفاة -->
@@ -100,7 +100,7 @@
  <div class="pr_row"><span>مكان الدفن</span><field name="burial_place"/></div>
  <div class="pr_row"><span>الكاهن المجنِّز</span><field name="priest"/></div>
  <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
- <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="signature" class="pr_sign"/></div>
+ <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
 </sheet></form></field></record>
 
 <record id="baptism_action" model="ir.actions.act_window"><field name="name">شهادة ولادة وعماد</field><field name="res_model">parish.baptism</field><field name="view_mode">list,form</field></record>
