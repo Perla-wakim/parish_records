@@ -34,4 +34,10 @@
     .pr_end { text-align: left; font-weight: bold; margin-top: 24px; }
     small { display: block; border-top: 1px solid #555; margin-top: 20px; font-size: 14px; }
 }
+.o_form_view.pr_paper .pr_row > .o_field_widget.pr_sign {
+    flex: 0 0 300px;
+    min-height: 100px;
+    img { max-width: 100%; }
+    button { width: auto; border: 1px solid #999; padding: 4px 12px; }
+}
 /*rtl:end:ignore*/

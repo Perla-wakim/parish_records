@@ -21,6 +21,7 @@
  <div class="pr_row"><span>الكاهن المعمِّد</span><field name="priest"/></div>
  <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town"/><span>للاعتماد عليها عند الاقتضاء</span></div>
  <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date"/><b>التوقيع</b></div>
+ <field name="signature" widget="signature" class="pr_sign"/>
 </sheet></form></field></record>
 
 <!-- مطلق حال -->
@@ -79,7 +80,7 @@
  <div class="pr_row"><span>رقم الإذن</span><field name="permit_no"/></div>
  <div class="pr_row"><span>تاريخ الإذن</span><field name="permit_date"/></div>
  <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
- <p class="pr_end">إمضاء الخوري</p>
+ <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="signature" class="pr_sign"/></div>
 </sheet></form></field></record>
 
 <!-- بيان وفاة -->
@@ -100,7 +101,7 @@
  <div class="pr_row"><span>مكان الدفن</span><field name="burial_place"/></div>
  <div class="pr_row"><span>الكاهن المجنِّز</span><field name="priest"/></div>
  <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
- <p class="pr_end">إمضاء الخوري</p>
+ <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="signature" class="pr_sign"/></div>
 </sheet></form></field></record>
 
 <record id="baptism_action" model="ir.actions.act_window"><field name="name">شهادة ولادة وعماد</field><field name="res_model">parish.baptism</field><field name="view_mode">list,form</field></record>
