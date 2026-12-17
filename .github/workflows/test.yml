@@ -1,0 +1,14 @@
+name: test
+on: [push]
+jobs:
+  odoo:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env: {POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm --network host -e HOST=localhost -e USER=odoo -e PASSWORD=odoo -v "$PWD:/mnt/extra-addons" odoo:20.0 odoo -d test -i parish_records --test-enable --stop-after-init

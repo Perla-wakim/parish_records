@@ -1,0 +1,29 @@
+<odoo>
+<record id="baptism_list" model="ir.ui.view"><field name="name">baptism.list</field><field name="model">parish.baptism</field>
+<field name="arch" type="xml"><list><field name="parish"/><field name="issue_no"/><field name="register"/><field name="register_no"/><field name="name"/><field name="baptism_name"/></list></field></record>
+<record id="baptism_form" model="ir.ui.view"><field name="name">baptism.form</field><field name="model">parish.baptism</field>
+<field name="arch" type="xml"><form><sheet><h2>شهادة ولادة وعماد</h2><group col="2"><field name="parish"/><field name="issue_no"/><field name="register"/><field name="register_no"/><field name="name"/><field name="baptism_name"/><field name="father"/><field name="mother"/><field name="godfather"/><field name="godmother"/><field name="birth_place"/><field name="birth_date"/><field name="baptism_place"/><field name="baptism_date"/><field name="priest"/><field name="town"/><field name="issue_place"/><field name="issue_date"/></group></sheet></form></field></record>
+<record id="baptism_action" model="ir.actions.act_window"><field name="name">شهادة ولادة وعماد</field><field name="res_model">parish.baptism</field><field name="view_mode">list,form</field></record>
+<menuitem groups="parish_records.group_user" id="baptism_app" name="شهادة ولادة وعماد" action="baptism_action" web_icon="parish_records,static/description/baptism.png"/>
+
+<record id="freestatus_list" model="ir.ui.view"><field name="name">freestatus.list</field><field name="model">parish.freestatus</field>
+<field name="arch" type="xml"><list><field name="parish"/><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="church"/></list></field></record>
+<record id="freestatus_form" model="ir.ui.view"><field name="name">freestatus.form</field><field name="model">parish.freestatus</field>
+<field name="arch" type="xml"><form><sheet><h2>مطلق حال</h2><group col="2"><field name="parish"/><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="church"/><field name="town"/><field name="birth_place"/><field name="birth_date"/><field name="baptism_date"/><field name="priest"/><field name="godfather"/><field name="godmother"/><field name="impediment"/><field name="issue_place"/><field name="issue_date"/></group><group><field name="needs_permit"/></group><group invisible="not needs_permit"><field name="daughter" required="needs_permit"/><field name="daughter_town" required="needs_permit"/><field name="young_man" required="needs_permit"/><field name="man_town" required="needs_permit"/></group></sheet></form></field></record>
+<record id="freestatus_action" model="ir.actions.act_window"><field name="name">مطلق حال</field><field name="res_model">parish.freestatus</field><field name="view_mode">list,form</field></record>
+<menuitem groups="parish_records.group_user" id="freestatus_app" name="مطلق حال" action="freestatus_action" web_icon="parish_records,static/description/freestatus.png"/>
+
+<record id="marriage_list" model="ir.ui.view"><field name="name">marriage.list</field><field name="model">parish.marriage</field>
+<field name="arch" type="xml"><list><field name="name"/><field name="groom_father"/><field name="groom_mother"/><field name="groom_birth_place"/><field name="groom_birth_date"/><field name="best_man"/></list></field></record>
+<record id="marriage_form" model="ir.ui.view"><field name="name">marriage.form</field><field name="model">parish.marriage</field>
+<field name="arch" type="xml"><form><sheet><h2>بيان إكليل</h2><group col="2"><field name="name"/><field name="groom_father"/><field name="groom_mother"/><field name="groom_birth_place"/><field name="groom_birth_date"/><field name="best_man"/><field name="bride"/><field name="bride_father"/><field name="bride_mother"/><field name="bride_birth_place"/><field name="bride_birth_date"/><field name="bride_sect"/><field name="bridesmaid"/><field name="place"/><field name="date"/><field name="priest"/><field name="permit_no"/><field name="permit_date"/><field name="notes"/></group></sheet></form></field></record>
+<record id="marriage_action" model="ir.actions.act_window"><field name="name">بيان إكليل</field><field name="res_model">parish.marriage</field><field name="view_mode">list,form</field></record>
+<menuitem groups="parish_records.group_user" id="marriage_app" name="بيان إكليل" action="marriage_action" web_icon="parish_records,static/description/marriage.png"/>
+
+<record id="death_list" model="ir.ui.view"><field name="name">death.list</field><field name="model">parish.death</field>
+<field name="arch" type="xml"><list><field name="name"/><field name="father"/><field name="mother"/><field name="birth_place"/><field name="birth_date"/><field name="death_place"/></list></field></record>
+<record id="death_form" model="ir.ui.view"><field name="name">death.form</field><field name="model">parish.death</field>
+<field name="arch" type="xml"><form><sheet><h2>بيان وفاة</h2><group col="2"><field name="name"/><field name="father"/><field name="mother"/><field name="birth_place"/><field name="birth_date"/><field name="death_place"/><field name="death_date"/><field name="cause"/><field name="sacraments"/><field name="funeral_place"/><field name="funeral_date"/><field name="burial_place"/><field name="priest"/><field name="notes"/></group></sheet></form></field></record>
+<record id="death_action" model="ir.actions.act_window"><field name="name">بيان وفاة</field><field name="res_model">parish.death</field><field name="view_mode">list,form</field></record>
+<menuitem groups="parish_records.group_user" id="death_app" name="بيان وفاة" action="death_action" web_icon="parish_records,static/description/death.png"/>
+</odoo>
