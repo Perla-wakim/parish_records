@@ -1,74 +1,37 @@
 /*rtl:begin:ignore*/
-.o_form_view:has([name="priest"]) {
-    .o_form_sheet_bg {
-        background: #f4f6f8;
-    }
-
+.o_form_view.pr_paper {
+    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; }
     .o_form_sheet {
-        direction: rtl;
-        text-align: right;
-        background: #ffffff;
-        color: #1f2933;
-        max-width: 800px;
-        margin: 16px 16px 16px auto;
-        padding: 32px;
-        border: 1px solid #e3e7eb;
-        border-top: 4px solid #2e6da4;
-        border-radius: 10px;
-
-        h2 {
-            color: #2e6da4;
-            text-align: center;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #e3e7eb;
-        }
-
-        .o_inner_group {
-            display: flex !important;
-            flex-direction: column;
-            width: 100%;
-        }
-
-        .o_wrap_field {
-            display: flex !important;
-            align-items: center;
-            gap: 24px;
-            padding: 10px 0;
-            border-bottom: 1px solid #edf0f2;
-        }
-
-        .o_wrap_label {
-            flex: 0 0 200px;
-        }
-
-        .o_form_label {
-            color: #374151;
-            font-weight: 600;
-        }
-
-        .o_wrap_field > .o_cell:not(.o_wrap_label) {
-            flex: 1;
-            width: auto !important;
-        }
-
-        input:not([type="checkbox"]),
-        textarea,
-        .o_field_date button {
-            width: 100%;
-            min-height: 36px;
-            padding: 6px 12px;
-            text-align: right;
-            color: #1f2933;
-            background: #ffffff;
-            border: 1px solid #cfd6dd !important;
-            border-radius: 6px;
-        }
-
-        input:focus,
-        textarea:focus {
-            border-color: #2e6da4 !important;
-            box-shadow: 0 0 0 3px rgba(46, 109, 164, 0.15);
-        }
+        direction: rtl; text-align: right;
+        width: 100%; max-width: 100% !important; min-height: 100%;
+        margin: 0; padding: 24px 5%;
+        background: #fff; color: #222; font-size: 20px;
     }
+    .pr_head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
+        img { width: 100px; }
+    }
+    .pr_diocese { text-align: center; font-weight: bold; }
+    .pr_no { width: 260px; }
+    h2 { text-align: center; color: #222; font-size: 34px; font-weight: bold; margin: 12px 0; }
+    .pr_row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px;
+        > span, > b { white-space: nowrap; }
+        > .o_field_widget:not(.o_field_boolean) { flex: 1; width: auto; min-width: 0; margin: 0;
+            border-bottom: 1px dotted #555; }
+    }
+    .pr_text { flex-wrap: wrap;
+        > span { white-space: normal; }
+        > .o_field_widget { min-width: 220px !important; }
+    }
+    input:not([type="checkbox"]), textarea, .o_field_widget button, .o_field_widget span {
+        width: 100%; color: #14406b; font-size: 20px; text-align: right;
+        background: transparent; border: 0;
+    }
+    input:focus, textarea:focus { background: #eef5fc; }
+    .o_field_invalid { background: #fdecec; }
+    .pr_half { width: 50%; }
+    .pr_foot { margin-top: 24px; b { margin-right: 15%; } }
+    .pr_center { text-align: center; }
+    .pr_end { text-align: left; font-weight: bold; margin-top: 24px; }
+    small { display: block; border-top: 1px solid #555; margin-top: 20px; font-size: 14px; }
 }
 /*rtl:end:ignore*/
