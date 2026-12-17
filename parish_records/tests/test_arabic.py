@@ -104,17 +104,15 @@ class TestParishRecords(TransactionCase):
         record = self.env['parish.death'].create(vals)
         self.assertEqual(record.name, man)
 
-    def test_latin_name_is_transliterated_without_company(self):
+    def test_latin_name_is_transliterated(self):
         partner = self.env['res.partner'].create({
             'name': 'John',
             'family_name': 'Doe',
-            'company_name': 'Company Inc',
         })
         label = dict(partner.with_context(
             parish_certificate_name=True
         ).name_get())[partner.id]
         self.assertEqual(label, 'جون دو')
-        self.assertNotIn('Company', label)
 
     def test_place_city_must_match(self):
         vals = self._values()

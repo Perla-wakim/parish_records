@@ -2,8 +2,7 @@ import re
 
 from odoo import api, fields, models
 
-# Arabic letters, digits (both kinds), spaces and common punctuation.
-ARABIC = re.compile(r'[\u0621-\u065F\u0660-\u0669\u0670-\u06D3\u060C\u061B\u061F0-9\s.,:;()/\-]+')
+# Arabic letters check: used to leave Arabic names unchanged.
 ARABIC_CHAR = re.compile(r'[\u0600-\u06FF]')
 
 # Approximation only: used when a contact name is written in Latin letters.
