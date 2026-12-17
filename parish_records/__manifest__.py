@@ -1,6 +1,6 @@
 {
     'name': 'سجلات الرعية',
-    'version': '20.0.3.3.0',
+    'version': '20.0.3.4.0',
     'author': 'Perla Wakim',
     'license': 'LGPL-3',
     'depends': ['base', 'web', 'contacts'],

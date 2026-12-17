@@ -141,6 +141,28 @@ class ParishPeopleMixin(models.AbstractModel):
         return result
 
 
+class ParishCityMixin(models.AbstractModel):
+    _name = 'parish.city.mixin'
+    _description = 'الرعية تتبع المدينة المختارة'
+
+    city_id = fields.Many2one('parish.city', 'المدينة', required=True)
+    parish = fields.Many2one(
+        'parish.parish', 'الرعية', required=True,
+        domain="[('city_id', '=', city_id)]",
+    )
+
+    @api.onchange('city_id')
+    def _onchange_city_id(self):
+        if self.parish and self.parish.city_id != self.city_id:
+            self.parish = False
+
+    @api.constrains('city_id', 'parish')
+    def _check_parish_city(self):
+        for rec in self:
+            if rec.parish and rec.parish.city_id != rec.city_id:
+                raise ValidationError('الرعية يجب أن تتبع المدينة المختارة.')
+
+
 class ParishRegion(models.Model):
     _name = 'parish.region'
     _inherit = 'parish.arabic.mixin'
@@ -224,7 +246,10 @@ class ParishPlace(models.Model):
 
 class ParishBaptism(models.Model):
     _name = 'parish.baptism'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
+    _inherit = [
+        'parish.arabic.mixin', 'parish.signature.mixin',
+        'parish.people.mixin', 'parish.city.mixin',
+    ]
     _description = 'شهادة ولادة وعماد'
     _gender_map = {
         'father': 'male', 'mother': 'female',
@@ -235,7 +260,6 @@ class ParishBaptism(models.Model):
         'رقم الصادر', required=True, readonly=True, copy=False,
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.baptism'),
     )
-    parish = _place('الرعية')
     register = fields.Char('سجل', required=True)
     register_no = fields.Char('رقم', required=True)
     name = _person('بالمناداة')
@@ -266,7 +290,10 @@ class ParishBaptism(models.Model):
 
 class ParishFreeStatus(models.Model):
     _name = 'parish.freestatus'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
+    _inherit = [
+        'parish.arabic.mixin', 'parish.signature.mixin',
+        'parish.people.mixin', 'parish.city.mixin',
+    ]
     _description = 'مطلق حال'
     _gender_map = {
         'father': 'male', 'mother': 'female',
@@ -278,7 +305,6 @@ class ParishFreeStatus(models.Model):
         'رقم الصادر', required=True, readonly=True, copy=False,
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.freestatus'),
     )
-    parish = _place('الرعية')
     name = _person('الاسم')
     father = _person('ابن / ابنة', 'male')
     mother = _person('والدته', 'female')

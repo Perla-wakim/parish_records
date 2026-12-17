@@ -3,7 +3,8 @@
  <p class="text-right"><strong>رقم الصادر: </strong><span t-field="o.issue_no"/></p>
  <h5>أبرشية صيدا ودير القمر وتوابعهما للروم الملكيين الكاثوليك</h5><h3 class="text-center">شهادة ولادة وعماد</h3>
  <table class="table table-sm">
-  <tr><th style="width:35%">الرعية</th><td><t t-esc="o.parish.name if o.parish else ''"/></td></tr>
+  <tr><th style="width:35%">المدينة</th><td><t t-esc="o.city_id.name if o.city_id else ''"/></td></tr>
+   <tr><th style="width:35%">الرعية</th><td><t t-esc="o.parish.name if o.parish else ''"/></td></tr>
   <tr><th>سجل</th><td><span t-field="o.register"/></td></tr>
   <tr><th>رقم</th><td><span t-field="o.register_no"/></td></tr>
   <tr><th>بالمناداة</th><td><t t-esc="o.name.display_name if o.name else ''"/></td></tr>
@@ -31,7 +32,8 @@
  <p class="text-right"><strong>رقم الصادر: </strong><span t-field="o.issue_no"/></p>
  <h5>أبرشية صيدا ودير القمر وتوابعهما للروم الملكيين الكاثوليك</h5><h3 class="text-center">مطلق حال</h3>
  <table class="table table-sm">
-  <tr><th style="width:35%">الرعية</th><td><t t-esc="o.parish.name if o.parish else ''"/></td></tr>
+  <tr><th style="width:35%">المدينة</th><td><t t-esc="o.city_id.name if o.city_id else ''"/></td></tr>
+   <tr><th style="width:35%">الرعية</th><td><t t-esc="o.parish.name if o.parish else ''"/></td></tr>
   <tr><th>الاسم</th><td><t t-esc="o.name.display_name if o.name else ''"/></td></tr>
   <tr><th>ابن / ابنة</th><td><t t-esc="o.father.display_name if o.father else ''"/></td></tr>
   <tr><th>والدته</th><td><t t-esc="o.mother.display_name if o.mother else ''"/></td></tr>

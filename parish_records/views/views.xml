@@ -2,13 +2,13 @@
 <!-- شهادة ولادة وعماد -->
 <record id="baptism_list" model="ir.ui.view"><field name="name">baptism.list</field><field name="model">parish.baptism</field>
 <field name="arch" type="xml"><list><field name="issue_no"/><field name="id"/><field name="name"/><field name="father"/><field name="mother"/><field name="parish"/></list></field></record>
-<record id="baptism_list_all" model="ir.ui.view"><field name="name">baptism.list.all</field><field name="model">parish.baptism</field><field name="arch" type="xml"><list><field name="issue_no"/><field name="id"/><field name="parish"/><field name="register"/><field name="register_no"/><field name="name"/><field name="baptism_name"/><field name="father"/><field name="mother"/><field name="godfather"/><field name="godmother"/><field name="birth_place"/><field name="birth_date" options="{'numeric': true}"/><field name="baptism_place"/><field name="baptism_date" options="{'numeric': true}"/><field name="priest"/><field name="town"/><field name="issue_place"/><field name="issue_date" options="{'numeric': true}"/></list></field></record>
-<record id="baptism_search" model="ir.ui.view"><field name="name">baptism.search</field><field name="model">parish.baptism</field><field name="arch" type="xml"><search><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="godfather"/><field name="godmother"/><field name="priest"/><field name="parish"/><field name="birth_date"/><field name="baptism_date"/><field name="issue_date"/></search></field></record>
+<record id="baptism_list_all" model="ir.ui.view"><field name="name">baptism.list.all</field><field name="model">parish.baptism</field><field name="arch" type="xml"><list><field name="issue_no"/><field name="id"/><field name="parish"/><field name="city_id"/><field name="register"/><field name="register_no"/><field name="name"/><field name="baptism_name"/><field name="father"/><field name="mother"/><field name="godfather"/><field name="godmother"/><field name="birth_place"/><field name="birth_date" options="{'numeric': true}"/><field name="baptism_place"/><field name="baptism_date" options="{'numeric': true}"/><field name="priest"/><field name="town"/><field name="issue_place"/><field name="issue_date" options="{'numeric': true}"/></list></field></record>
+<record id="baptism_search" model="ir.ui.view"><field name="name">baptism.search</field><field name="model">parish.baptism</field><field name="arch" type="xml"><search><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="godfather"/><field name="godmother"/><field name="priest"/><field name="parish"/><field name="city_id"/><field name="birth_date"/><field name="baptism_date"/><field name="issue_date"/></search></field></record>
 <record id="baptism_form" model="ir.ui.view"><field name="name">baptism.form</field><field name="model">parish.baptism</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
   <div class="pr_id"><span>رقم الصادر</span><field name="issue_no"/></div>
   <div class="pr_head">
-   <div class="pr_diocese"><div class="pr_row"><span>رعية</span><field name="parish" options="{'no_create': true}"/></div><p>لأبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div>
+   <div class="pr_diocese"><div class="pr_row"><span>المدينة</span><field name="city_id"/><span>رعية</span><field name="parish" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/></div><p>لأبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
   </div>
   <h2>شهادة ولادة وعماد</h2>
@@ -29,8 +29,8 @@
 <!-- مطلق حال -->
 <record id="freestatus_list" model="ir.ui.view"><field name="name">freestatus.list</field><field name="model">parish.freestatus</field>
 <field name="arch" type="xml"><list><field name="issue_no"/><field name="id"/><field name="name"/><field name="father"/><field name="mother"/><field name="parish"/></list></field></record>
-<record id="freestatus_list_all" model="ir.ui.view"><field name="name">freestatus.list.all</field><field name="model">parish.freestatus</field><field name="arch" type="xml"><list><field name="issue_no"/><field name="id"/><field name="parish"/><field name="name"/><field name="father"/><field name="mother"/><field name="church"/><field name="town"/><field name="birth_place"/><field name="birth_date" options="{'numeric': true}"/><field name="baptism_date" options="{'numeric': true}"/><field name="priest"/><field name="godfather"/><field name="godmother"/><field name="impediment"/><field name="issue_place"/><field name="issue_date" options="{'numeric': true}"/><field name="needs_permit"/><field name="daughter"/><field name="daughter_town"/><field name="young_man"/><field name="man_town"/></list></field></record>
-<record id="freestatus_search" model="ir.ui.view"><field name="name">freestatus.search</field><field name="model">parish.freestatus</field><field name="arch" type="xml"><search><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="priest"/><field name="parish"/><field name="birth_date"/><field name="issue_date"/></search></field></record>
+<record id="freestatus_list_all" model="ir.ui.view"><field name="name">freestatus.list.all</field><field name="model">parish.freestatus</field><field name="arch" type="xml"><list><field name="issue_no"/><field name="id"/><field name="parish"/><field name="city_id"/><field name="name"/><field name="father"/><field name="mother"/><field name="church"/><field name="town"/><field name="birth_place"/><field name="birth_date" options="{'numeric': true}"/><field name="baptism_date" options="{'numeric': true}"/><field name="priest"/><field name="godfather"/><field name="godmother"/><field name="impediment"/><field name="issue_place"/><field name="issue_date" options="{'numeric': true}"/><field name="needs_permit"/><field name="daughter"/><field name="daughter_town"/><field name="young_man"/><field name="man_town"/></list></field></record>
+<record id="freestatus_search" model="ir.ui.view"><field name="name">freestatus.search</field><field name="model">parish.freestatus</field><field name="arch" type="xml"><search><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="priest"/><field name="parish"/><field name="city_id"/><field name="birth_date"/><field name="issue_date"/></search></field></record>
 <record id="freestatus_form" model="ir.ui.view"><field name="name">freestatus.form</field><field name="model">parish.freestatus</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
   <div class="pr_id"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -50,7 +50,7 @@
   <p class="pr_center">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p>
   <div class="pr_row pr_foot"><field name="issue_place" options="{'no_create': true}"/><span>في</span><field name="issue_date" options="{'numeric': true}"/></div>
   <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span><div class="pr_blank"/></div>
-  <div class="pr_row pr_half"><span>خادم رعية</span><field name="parish" options="{'no_create': true}"/></div>
+  <div class="pr_row pr_half"><span>المدينة</span><field name="city_id"/><span>خادم رعية</span><field name="parish" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/></div>
   <div class="pr_row"><field name="needs_permit"/><span>(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div>
   <div invisible="not needs_permit">
    <div class="pr_row"><span>نأذن بزواج ابنتنا</span><field name="daughter" required="needs_permit" options="{'no_create': true}" domain="[('is_company','=',False),('gender','=','female')]"/><span>روم كاثوليك</span></div>
@@ -125,12 +125,12 @@
 <record id="city_list" model="ir.ui.view"><field name="name">city.list</field><field name="model">parish.city</field>
 <field name="arch" type="xml"><list><field name="name"/><field name="region_id"/></list></field></record>
 <record id="city_form" model="ir.ui.view"><field name="name">city.form</field><field name="model">parish.city</field>
-<field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="region_id" options="{'no_create': true}"/></group></sheet></form></field></record>
+<field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="region_id"/></group></sheet></form></field></record>
 
 <record id="parish_list" model="ir.ui.view"><field name="name">parish.list</field><field name="model">parish.parish</field>
 <field name="arch" type="xml"><list><field name="name"/><field name="city_id"/></list></field></record>
 <record id="parish_form" model="ir.ui.view"><field name="name">parish.form</field><field name="model">parish.parish</field>
-<field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="city_id" options="{'no_create': true}"/></group></sheet></form></field></record>
+<field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="city_id"/></group></sheet></form></field></record>
 
 <record id="place_list" model="ir.ui.view"><field name="name">place.list</field><field name="model">parish.place</field>
 <field name="arch" type="xml"><list><field name="name"/><field name="region_id"/><field name="city_id"/><field name="parish_id"/></list></field></record>
@@ -168,10 +168,6 @@
 <record id="death_all_action" model="ir.actions.act_window"><field name="name">بيان وفاة - كل الحقول</field><field name="res_model">parish.death</field><field name="view_mode">list,form</field><field name="view_id" ref="death_list_all"/><field name="search_view_id" ref="death_search"/></record>
 <record id="death_all_act_list" model="ir.actions.act_window.view"><field name="sequence" eval="10"/><field name="view_mode">list</field><field name="view_id" ref="death_list_all"/><field name="act_window_id" ref="death_all_action"/></record>
 <record id="death_all_act_form" model="ir.actions.act_window.view"><field name="sequence" eval="20"/><field name="view_mode">form</field><field name="view_id" ref="death_form"/><field name="act_window_id" ref="death_all_action"/></record>
-<record id="place_action" model="ir.actions.act_window"><field name="name">الأماكن</field><field name="res_model">parish.place</field><field name="view_mode">list,form</field></record>
-<record id="region_action" model="ir.actions.act_window"><field name="name">المناطق</field><field name="res_model">parish.region</field><field name="view_mode">list,form</field></record>
-<record id="city_action" model="ir.actions.act_window"><field name="name">المدن</field><field name="res_model">parish.city</field><field name="view_mode">list,form</field></record>
-<record id="parish_action" model="ir.actions.act_window"><field name="name">الرعايا</field><field name="res_model">parish.parish</field><field name="view_mode">list,form</field></record>
 
 
 <menuitem id="parish_root" name="سجلات الرعية" web_icon="parish_records,static/description/baptism.png" groups="parish_records.group_user"/>
@@ -183,8 +179,4 @@
 <menuitem groups="parish_records.group_user" id="freestatus_all_menu" name="مطلق حال - كل الحقول" parent="parish_root" action="freestatus_all_action"/>
 <menuitem groups="parish_records.group_user" id="marriage_all_menu" name="بيان إكليل - كل الحقول" parent="parish_root" action="marriage_all_action"/>
 <menuitem groups="parish_records.group_user" id="death_all_menu" name="بيان وفاة - كل الحقول" parent="parish_root" action="death_all_action"/>
-<menuitem groups="parish_records.group_manager" id="place_menu" name="الأماكن" parent="parish_root" action="place_action"/>
-<menuitem groups="parish_records.group_manager" id="region_menu" name="المناطق" parent="parish_root" action="region_action"/>
-<menuitem groups="parish_records.group_manager" id="city_menu" name="المدن" parent="parish_root" action="city_action"/>
-<menuitem groups="parish_records.group_manager" id="parish_menu" name="الرعايا" parent="parish_root" action="parish_action"/>
 </odoo>
