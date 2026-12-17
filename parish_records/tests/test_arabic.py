@@ -15,14 +15,10 @@ class TestParishRecords(TransactionCase):
         return self.env['res.partner'].create(vals)
 
     def _place(self):
+        """A church/parish is the location used on certificates now."""
         region = self.env['parish.region'].create({'name': 'منطقة اختبار'})
         city = self.env['parish.city'].create({'name': 'مدينة اختبار', 'region_id': region.id})
-        parish = self.env['parish.parish'].create({'name': 'رعية اختبار', 'city_id': city.id})
-        return self.env['parish.place'].create({
-            'region_id': region.id,
-            'city_id': city.id,
-            'parish_id': parish.id,
-        })
+        return self.env['parish.parish'].create({'name': 'رعية اختبار', 'city_id': city.id})
 
     def _values(self):
         deceased = self._partner('متوفى', gender='female')
@@ -37,12 +33,16 @@ class TestParishRecords(TransactionCase):
             'father': father.id,
             'mother': mother.id,
             'priest': priest.id,
+            'birth_city_id': place.city_id.id,
             'birth_place': place.id,
             'birth_date': day(20),
+            'death_city_id': place.city_id.id,
             'death_place': place.id,
             'death_date': day(10),
+            'funeral_city_id': place.city_id.id,
             'funeral_place': place.id,
             'funeral_date': day(9),
+            'burial_city_id': place.city_id.id,
             'burial_place': place.id,
             'cause': 'نص',
             'sacraments': 'نص',
@@ -101,6 +101,23 @@ class TestParishRecords(TransactionCase):
         vals['father'] = self._partner('أب', gender='male', family_name='ب').id
         with self.assertRaises(ValidationError):
             self.env['parish.death'].create(vals)
+
+    def test_place_city_must_match(self):
+        vals = self._values()
+        other_region = self.env['parish.region'].create({'name': 'منطقة رابعة'})
+        other_city = self.env['parish.city'].create({
+            'name': 'مدينة رابعة', 'region_id': other_region.id,
+        })
+        vals['death_city_id'] = other_city.id
+        with self.assertRaises(ValidationError):
+            self.env['parish.death'].create(vals)
+
+    def test_church_fills_its_city(self):
+        place = self._place()
+        record = self.env['parish.death'].new({})
+        record.birth_place = place
+        record._onchange_birth_place()
+        self.assertEqual(record.birth_city_id, place.city_id)
 
     def test_place_hierarchy(self):
         region = self.env['parish.region'].create({'name': 'منطقة أخرى'})

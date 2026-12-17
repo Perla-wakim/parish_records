@@ -20,6 +20,26 @@ def _place(string):
     return fields.Many2one('parish.place', string)
 
 
+def _location(string, city_field):
+    """A church/parish filtered by the selected city field."""
+    return fields.Many2one(
+        'parish.parish', string,
+        domain="[('city_id', '=', %s)]" % city_field,
+    )
+
+
+def _clear_place_if_city_changed(record, place_field, city_field):
+    city, place = record[city_field], record[place_field]
+    if city and place and place.city_id != city:
+        record[place_field] = False
+
+
+def _fill_city_from_place(record, place_field, city_field):
+    place = record[place_field]
+    if place:
+        record[city_field] = place.city_id
+
+
 def _date(string, required=True):
     return fields.Date(string, required=required)
 
@@ -82,6 +102,17 @@ def _validate_people(record):
             raise ValidationError('يجب أن يتطابق الاسم العائلي للرجل مع اسم والده.')
 
 
+def _validate_locations(record):
+    """A church/parish must belong to the city shown on the same line."""
+    for place_field, city_field in (getattr(record, '_location_map', None) or {}).items():
+        place, city = record[place_field], record[city_field]
+        if place and city and place.city_id != city:
+            raise ValidationError(
+                '%s يجب أن يتبع المدينة المختارة.'
+                % record._fields[place_field].string
+            )
+
+
 class ParishArabicMixin(models.AbstractModel):
     _name = 'parish.arabic.mixin'
     _description = 'Arabic-only text'
@@ -132,12 +163,14 @@ class ParishPeopleMixin(models.AbstractModel):
         records = super().create(vals_list)
         for record in records:
             _validate_people(record)
+            _validate_locations(record)
         return records
 
     def write(self, vals):
         result = super().write(vals)
         for record in self:
             _validate_people(record)
+            _validate_locations(record)
         return result
 
 
@@ -155,6 +188,11 @@ class ParishCityMixin(models.AbstractModel):
     def _onchange_city_id(self):
         if self.parish and self.parish.city_id != self.city_id:
             self.parish = False
+
+    @api.onchange('parish')
+    def _onchange_parish(self):
+        if self.parish:
+            self.city_id = self.parish.city_id
 
     @api.constrains('city_id', 'parish')
     def _check_parish_city(self):
@@ -268,15 +306,57 @@ class ParishBaptism(models.Model):
     mother = _person('الأم وشهرتها', 'female')
     godfather = _person('العرّاب', 'male')
     godmother = _person('العرّابة', 'female')
-    birth_place = _place('مكان الولادة')
+    birth_city_id = fields.Many2one('parish.city', 'مدينة الولادة')
+    birth_place = _location('مكان الولادة', 'birth_city_id')
     birth_date = _date('تاريخ الولادة')
-    baptism_place = _place('مكان العماد والتثبيت')
+    baptism_city_id = fields.Many2one('parish.city', 'مدينة العماد')
+    baptism_place = _location('مكان العماد والتثبيت', 'baptism_city_id')
     baptism_date = _date('تاريخ العماد والتثبيت')
     priest = _person('الكاهن المعمِّد', 'male')
-    town = _place('بلدة السجل')
-    issue_place = _place('حررت في')
+    town_city_id = fields.Many2one('parish.city', 'مدينة السجل')
+    town = _location('بلدة السجل', 'town_city_id')
+    issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
+    issue_place = _location('حررت في', 'issue_city_id')
     issue_date = _date('تاريخ التحرير')
     _family_pairs = [('name', 'father')]
+
+    _location_map = {
+        'parish': 'city_id', 'birth_place': 'birth_city_id',
+        'baptism_place': 'baptism_city_id', 'town': 'town_city_id',
+        'issue_place': 'issue_city_id',
+    }
+
+    @api.onchange('birth_city_id')
+    def _onchange_birth_city_id(self):
+        _clear_place_if_city_changed(self, 'birth_place', 'birth_city_id')
+
+    @api.onchange('birth_place')
+    def _onchange_birth_place(self):
+        _fill_city_from_place(self, 'birth_place', 'birth_city_id')
+
+    @api.onchange('baptism_city_id')
+    def _onchange_baptism_city_id(self):
+        _clear_place_if_city_changed(self, 'baptism_place', 'baptism_city_id')
+
+    @api.onchange('baptism_place')
+    def _onchange_baptism_place(self):
+        _fill_city_from_place(self, 'baptism_place', 'baptism_city_id')
+
+    @api.onchange('town_city_id')
+    def _onchange_town_city_id(self):
+        _clear_place_if_city_changed(self, 'town', 'town_city_id')
+
+    @api.onchange('town')
+    def _onchange_town(self):
+        _fill_city_from_place(self, 'town', 'town_city_id')
+
+    @api.onchange('issue_city_id')
+    def _onchange_issue_city_id(self):
+        _clear_place_if_city_changed(self, 'issue_place', 'issue_city_id')
+
+    @api.onchange('issue_place')
+    def _onchange_issue_place(self):
+        _fill_city_from_place(self, 'issue_place', 'issue_city_id')
 
     @api.constrains('birth_date', 'baptism_date', 'issue_date')
     def _check_dates(self):
@@ -308,23 +388,85 @@ class ParishFreeStatus(models.Model):
     name = _person('الاسم')
     father = _person('ابن / ابنة', 'male')
     mother = _person('والدته', 'female')
-    church = _place('من أبناء كنيسة')
-    town = _place('بلدة')
-    birth_place = _place('المولود في')
+    church_city_id = fields.Many2one('parish.city', 'مدينة الكنيسة')
+    church = _location('من أبناء كنيسة', 'church_city_id')
+    town_city_id = fields.Many2one('parish.city', 'مدينة البلدة')
+    town = _location('بلدة', 'town_city_id')
+    birth_city_id = fields.Many2one('parish.city', 'مدينة المولود')
+    birth_place = _location('المولود في', 'birth_city_id')
     birth_date = _date('تاريخ الولادة')
     baptism_date = _date('تاريخ العماد والتثبيت')
     priest = _person('الكاهن المعمِّد', 'male')
     godfather = _person('العرّاب', 'male')
     godmother = _person('العرّابة', 'female')
     impediment = fields.Char('مانع من', required=True, default='لا يوجد')
-    issue_place = _place('حررت في')
+    issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
+    issue_place = _location('حررت في', 'issue_city_id')
     issue_date = _date('تاريخ التحرير')
     needs_permit = fields.Boolean('إذن زواج لفتاة ذاهبة إلى كنيسة أخرى')
     daughter = _person('نأذن بزواج ابنتنا', 'female')
-    daughter_town = _place('من بلدة (الفتاة)')
+    daughter_town_city_id = fields.Many2one('parish.city', 'مدينة الفتاة')
+    daughter_town = _location('من بلدة (الفتاة)', 'daughter_town_city_id')
     young_man = _person('على الشاب', 'male')
-    man_town = _place('من بلدة (الشاب)')
+    man_town_city_id = fields.Many2one('parish.city', 'مدينة الشاب')
+    man_town = _location('من بلدة (الشاب)', 'man_town_city_id')
     _family_pairs = [('name', 'father')]
+
+    _location_map = {
+        'parish': 'city_id', 'church': 'church_city_id',
+        'town': 'town_city_id', 'birth_place': 'birth_city_id',
+        'issue_place': 'issue_city_id',
+        'daughter_town': 'daughter_town_city_id',
+        'man_town': 'man_town_city_id',
+    }
+
+    @api.onchange('church_city_id')
+    def _onchange_church_city_id(self):
+        _clear_place_if_city_changed(self, 'church', 'church_city_id')
+
+    @api.onchange('church')
+    def _onchange_church(self):
+        _fill_city_from_place(self, 'church', 'church_city_id')
+
+    @api.onchange('town_city_id')
+    def _onchange_town_city_id(self):
+        _clear_place_if_city_changed(self, 'town', 'town_city_id')
+
+    @api.onchange('town')
+    def _onchange_town(self):
+        _fill_city_from_place(self, 'town', 'town_city_id')
+
+    @api.onchange('birth_city_id')
+    def _onchange_birth_city_id(self):
+        _clear_place_if_city_changed(self, 'birth_place', 'birth_city_id')
+
+    @api.onchange('birth_place')
+    def _onchange_birth_place(self):
+        _fill_city_from_place(self, 'birth_place', 'birth_city_id')
+
+    @api.onchange('issue_city_id')
+    def _onchange_issue_city_id(self):
+        _clear_place_if_city_changed(self, 'issue_place', 'issue_city_id')
+
+    @api.onchange('issue_place')
+    def _onchange_issue_place(self):
+        _fill_city_from_place(self, 'issue_place', 'issue_city_id')
+
+    @api.onchange('daughter_town_city_id')
+    def _onchange_daughter_town_city_id(self):
+        _clear_place_if_city_changed(self, 'daughter_town', 'daughter_town_city_id')
+
+    @api.onchange('daughter_town')
+    def _onchange_daughter_town(self):
+        _fill_city_from_place(self, 'daughter_town', 'daughter_town_city_id')
+
+    @api.onchange('man_town_city_id')
+    def _onchange_man_town_city_id(self):
+        _clear_place_if_city_changed(self, 'man_town', 'man_town_city_id')
+
+    @api.onchange('man_town')
+    def _onchange_man_town(self):
+        _fill_city_from_place(self, 'man_town', 'man_town_city_id')
 
     @api.constrains('needs_permit', 'daughter', 'daughter_town', 'young_man', 'man_town')
     def _check_permit(self):
@@ -361,23 +503,56 @@ class ParishMarriage(models.Model):
     name = _person('اسم الزوج وشهرته', 'male')
     groom_father = _person('اسم والده', 'male')
     groom_mother = _person('اسم والدته', 'female')
-    groom_birth_place = _place('مكان ولادته')
+    groom_birth_city_id = fields.Many2one('parish.city', 'مدينة ولادته')
+    groom_birth_place = _location('مكان ولادته', 'groom_birth_city_id')
     groom_birth_date = _date('تاريخ ولادته')
     best_man = _person('اسم الإشبين', 'male')
     bride = _person('اسم الزوجة وشهرتها', 'female')
     bride_father = _person('اسم والدها', 'male')
     bride_mother = _person('اسم والدتها', 'female')
-    bride_birth_place = _place('مكان ولادتها')
+    bride_birth_city_id = fields.Many2one('parish.city', 'مدينة ولادتها')
+    bride_birth_place = _location('مكان ولادتها', 'bride_birth_city_id')
     bride_birth_date = _date('تاريخ ولادتها')
     bride_sect = fields.Char('طائفتها', required=True)
     bridesmaid = _person('اسم الإشبينة', 'female')
-    place = _place('مكان الإكليل')
+    place_city_id = fields.Many2one('parish.city', 'مدينة الإكليل')
+    place = _location('مكان الإكليل', 'place_city_id')
     date = _date('تاريخ الإكليل')
     priest = _person('الكاهن المكلِّل', 'male')
     permit_no = fields.Char('رقم الإذن', required=True)
     permit_date = _date('تاريخ الإذن')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
     _family_pairs = [('name', 'groom_father')]
+
+    _location_map = {
+        'groom_birth_place': 'groom_birth_city_id',
+        'bride_birth_place': 'bride_birth_city_id',
+        'place': 'place_city_id',
+    }
+
+    @api.onchange('groom_birth_city_id')
+    def _onchange_groom_birth_city_id(self):
+        _clear_place_if_city_changed(self, 'groom_birth_place', 'groom_birth_city_id')
+
+    @api.onchange('groom_birth_place')
+    def _onchange_groom_birth_place(self):
+        _fill_city_from_place(self, 'groom_birth_place', 'groom_birth_city_id')
+
+    @api.onchange('bride_birth_city_id')
+    def _onchange_bride_birth_city_id(self):
+        _clear_place_if_city_changed(self, 'bride_birth_place', 'bride_birth_city_id')
+
+    @api.onchange('bride_birth_place')
+    def _onchange_bride_birth_place(self):
+        _fill_city_from_place(self, 'bride_birth_place', 'bride_birth_city_id')
+
+    @api.onchange('place_city_id')
+    def _onchange_place_city_id(self):
+        _clear_place_if_city_changed(self, 'place', 'place_city_id')
+
+    @api.onchange('place')
+    def _onchange_place(self):
+        _fill_city_from_place(self, 'place', 'place_city_id')
 
     @api.constrains('permit_date', 'date')
     def _check_dates(self):
@@ -401,19 +576,60 @@ class ParishDeath(models.Model):
     name = _person('اسم المتوفى وشهرته')
     father = _person('اسم والده', 'male')
     mother = _person('اسم أمه', 'female')
-    birth_place = _place('مكان ميلاده')
+    birth_city_id = fields.Many2one('parish.city', 'مدينة ميلاده')
+    birth_place = _location('مكان ميلاده', 'birth_city_id')
     birth_date = _date('تاريخ ميلاده')
-    death_place = _place('مكان وفاته')
+    death_city_id = fields.Many2one('parish.city', 'مدينة وفاته')
+    death_place = _location('مكان وفاته', 'death_city_id')
     death_date = _date('تاريخ وفاته')
     cause = fields.Char('سبب الوفاة', required=True)
     sacraments = fields.Char('قبوله الأسرار', required=True)
-    funeral_place = _place('مكان الجناز')
+    funeral_city_id = fields.Many2one('parish.city', 'مدينة الجناز')
+    funeral_place = _location('مكان الجناز', 'funeral_city_id')
     funeral_date = _date('تاريخ الجناز')
-    burial_place = _place('مكان الدفن')
+    burial_city_id = fields.Many2one('parish.city', 'مدينة الدفن')
+    burial_place = _location('مكان الدفن', 'burial_city_id')
     priest = _person('الكاهن المجنِّز', 'male')
     issue_date = _date('تاريخ التحرير')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
     _family_pairs = [('name', 'father')]
+
+    _location_map = {
+        'birth_place': 'birth_city_id', 'death_place': 'death_city_id',
+        'funeral_place': 'funeral_city_id', 'burial_place': 'burial_city_id',
+    }
+
+    @api.onchange('birth_city_id')
+    def _onchange_birth_city_id(self):
+        _clear_place_if_city_changed(self, 'birth_place', 'birth_city_id')
+
+    @api.onchange('birth_place')
+    def _onchange_birth_place(self):
+        _fill_city_from_place(self, 'birth_place', 'birth_city_id')
+
+    @api.onchange('death_city_id')
+    def _onchange_death_city_id(self):
+        _clear_place_if_city_changed(self, 'death_place', 'death_city_id')
+
+    @api.onchange('death_place')
+    def _onchange_death_place(self):
+        _fill_city_from_place(self, 'death_place', 'death_city_id')
+
+    @api.onchange('funeral_city_id')
+    def _onchange_funeral_city_id(self):
+        _clear_place_if_city_changed(self, 'funeral_place', 'funeral_city_id')
+
+    @api.onchange('funeral_place')
+    def _onchange_funeral_place(self):
+        _fill_city_from_place(self, 'funeral_place', 'funeral_city_id')
+
+    @api.onchange('burial_city_id')
+    def _onchange_burial_city_id(self):
+        _clear_place_if_city_changed(self, 'burial_place', 'burial_city_id')
+
+    @api.onchange('burial_place')
+    def _onchange_burial_place(self):
+        _fill_city_from_place(self, 'burial_place', 'burial_city_id')
 
     @api.constrains('birth_date', 'death_date', 'funeral_date', 'issue_date')
     def _check_dates(self):

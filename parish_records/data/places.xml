@@ -1,42 +1,86 @@
-<odoo noupdate="1">
-  <record id="region_keserwan" model="parish.region">
-    <field name="name">كسروان</field>
-  </record>
-  <record id="region_kleiat" model="parish.region">
-    <field name="name">كليعات</field>
-  </record>
+<odoo>
+  <!-- المناطق والمدن اللبنانية: قراءة فقط للمستخدمين -->
+  <record id="region_beirut" model="parish.region"><field name="name">بيروت</field></record>
+  <record id="region_keserwan" model="parish.region"><field name="name">كسروان</field></record>
+  <record id="region_jbeil" model="parish.region"><field name="name">جبيل</field></record>
+  <record id="region_baabda" model="parish.region"><field name="name">بعبدا</field></record>
+  <record id="region_aleih" model="parish.region"><field name="name">عاليه</field></record>
+  <record id="region_choueifat" model="parish.region"><field name="name">الشويفات</field></record>
+  <record id="region_north" model="parish.region"><field name="name">الشمال</field></record>
+  <record id="region_akkar" model="parish.region"><field name="name">عكار</field></record>
+  <record id="region_bekaa" model="parish.region"><field name="name">البقاع</field></record>
+  <record id="region_baalbek_hermel" model="parish.region"><field name="name">بعلبك والهرمل</field></record>
+  <record id="region_south" model="parish.region"><field name="name">الجنوب</field></record>
+  <record id="region_nabatieh" model="parish.region"><field name="name">النبطية</field></record>
 
-  <record id="city_jounieh" model="parish.city">
-    <field name="name">جونيه</field>
-    <field name="region_id" ref="region_keserwan"/>
-  </record>
-  <record id="city_zouk" model="parish.city">
-    <field name="name">زوق مكايل</field>
-    <field name="region_id" ref="region_keserwan"/>
-  </record>
-  <record id="city_harissa" model="parish.city">
-    <field name="name">حريصا</field>
-    <field name="region_id" ref="region_keserwan"/>
-  </record>
-  <record id="city_kleiat" model="parish.city">
-    <field name="name">كليعات</field>
-    <field name="region_id" ref="region_kleiat"/>
-  </record>
+  <record id="city_beirut" model="parish.city"><field name="name">بيروت</field><field name="region_id" ref="region_beirut"/></record>
 
-  <record id="parish_st_joseph" model="parish.parish">
-    <field name="name">رعية مار يوسف</field>
-    <field name="city_id" ref="city_jounieh"/>
-  </record>
-  <record id="parish_st_george" model="parish.parish">
-    <field name="name">رعية مار جرجس</field>
-    <field name="city_id" ref="city_zouk"/>
-  </record>
-  <record id="parish_our_lady" model="parish.parish">
-    <field name="name">رعية السيدة العذراء</field>
-    <field name="city_id" ref="city_harissa"/>
-  </record>
-  <record id="parish_st_john" model="parish.parish">
-    <field name="name">رعية مار يوحنا</field>
-    <field name="city_id" ref="city_kleiat"/>
-  </record>
+  <record id="city_jounieh" model="parish.city"><field name="name">جونيه</field><field name="region_id" ref="region_keserwan"/></record>
+  <record id="city_harissa" model="parish.city"><field name="name">حريصا</field><field name="region_id" ref="region_keserwan"/></record>
+  <record id="city_zouk" model="parish.city"><field name="name">زوق مكايل</field><field name="region_id" ref="region_keserwan"/></record>
+  <record id="city_kleiat" model="parish.city"><field name="name">كليعات</field><field name="region_id" ref="region_keserwan"/></record>
+  <record id="city_hamieh" model="parish.city"><field name="name">الحمية</field><field name="region_id" ref="region_keserwan"/></record>
+  <record id="city_ghadir" model="parish.city"><field name="name">الغدير</field><field name="region_id" ref="region_keserwan"/></record>
+
+  <record id="city_jbeil" model="parish.city"><field name="name">جبيل</field><field name="region_id" ref="region_jbeil"/></record>
+  <record id="city_amsheet" model="parish.city"><field name="name">عمشيت</field><field name="region_id" ref="region_jbeil"/></record>
+  <record id="city_hajleh" model="parish.city"><field name="name">حجلة</field><field name="region_id" ref="region_jbeil"/></record>
+  <record id="city_meskar" model="parish.city"><field name="name">مسكر</field><field name="region_id" ref="region_jbeil"/></record>
+
+  <record id="city_baabda" model="parish.city"><field name="name">بعبدا</field><field name="region_id" ref="region_baabda"/></record>
+  <record id="city_sen_el_fan" model="parish.city"><field name="name">سن الفان</field><field name="region_id" ref="region_baabda"/></record>
+  <record id="city_bkfia" model="parish.city"><field name="name">بكفيا</field><field name="region_id" ref="region_baabda"/></record>
+  <record id="city_brammana" model="parish.city"><field name="name">برمانا</field><field name="region_id" ref="region_baabda"/></record>
+  <record id="city_falougha" model="parish.city"><field name="name">فالوغا</field><field name="region_id" ref="region_baabda"/></record>
+  <record id="city_dhoura" model="parish.city"><field name="name">الدورة</field><field name="region_id" ref="region_baabda"/></record>
+  <record id="city_mansourieh" model="parish.city"><field name="name">المنصورية</field><field name="region_id" ref="region_baabda"/></record>
+
+  <record id="city_aleih" model="parish.city"><field name="name">عاليه</field><field name="region_id" ref="region_aleih"/></record>
+  <record id="city_bahamdoun" model="parish.city"><field name="name">البحمدون</field><field name="region_id" ref="region_aleih"/></record>
+  <record id="city_safa" model="parish.city"><field name="name">صفا</field><field name="region_id" ref="region_aleih"/></record>
+  <record id="city_wadi_shahror" model="parish.city"><field name="name">وادي شحرور</field><field name="region_id" ref="region_aleih"/></record>
+
+  <record id="city_choueifat" model="parish.city"><field name="name">الشويفات</field><field name="region_id" ref="region_choueifat"/></record>
+  <record id="city_damour" model="parish.city"><field name="name">الدامور</field><field name="region_id" ref="region_choueifat"/></record>
+
+  <record id="city_tripoli" model="parish.city"><field name="name">طرابلس</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_mina" model="parish.city"><field name="name">المينا</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_zgharta" model="parish.city"><field name="name">زغرتا</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_bsharri" model="parish.city"><field name="name">بشري</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_koura" model="parish.city"><field name="name">الكورة</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_amyoun" model="parish.city"><field name="name">أميون</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_dinniyeh" model="parish.city"><field name="name">الضنية</field><field name="region_id" ref="region_north"/></record>
+  <record id="city_kalamoun" model="parish.city"><field name="name">القلمون</field><field name="region_id" ref="region_north"/></record>
+
+  <record id="city_halba" model="parish.city"><field name="name">حلبا</field><field name="region_id" ref="region_akkar"/></record>
+  <record id="city_akkar" model="parish.city"><field name="name">عكار</field><field name="region_id" ref="region_akkar"/></record>
+  <record id="city_wadi_khaled" model="parish.city"><field name="name">وادي خالد</field><field name="region_id" ref="region_akkar"/></record>
+  <record id="city_dreib" model="parish.city"><field name="name">الدريب</field><field name="region_id" ref="region_akkar"/></record>
+  <record id="city_jouma" model="parish.city"><field name="name">الجومة</field><field name="region_id" ref="region_akkar"/></record>
+
+  <record id="city_zahle" model="parish.city"><field name="name">زحلة</field><field name="region_id" ref="region_bekaa"/></record>
+  <record id="city_rayak" model="parish.city"><field name="name">رياق</field><field name="region_id" ref="region_bekaa"/></record>
+  <record id="city_kfarzabad" model="parish.city"><field name="name">كفرزبد</field><field name="region_id" ref="region_bekaa"/></record>
+
+  <record id="city_baalbek" model="parish.city"><field name="name">بعلبك</field><field name="region_id" ref="region_baalbek_hermel"/></record>
+  <record id="city_hermel" model="parish.city"><field name="name">الهرمل</field><field name="region_id" ref="region_baalbek_hermel"/></record>
+  <record id="city_talbaia" model="parish.city"><field name="name">تعلبايا</field><field name="region_id" ref="region_baalbek_hermel"/></record>
+
+  <record id="city_saida" model="parish.city"><field name="name">صيدا</field><field name="region_id" ref="region_south"/></record>
+  <record id="city_tyre" model="parish.city"><field name="name">صور</field><field name="region_id" ref="region_south"/></record>
+  <record id="city_jezzine" model="parish.city"><field name="name">جزين</field><field name="region_id" ref="region_south"/></record>
+  <record id="city_zahrani" model="parish.city"><field name="name">الزهراني</field><field name="region_id" ref="region_south"/></record>
+  <record id="city_qasmiye" model="parish.city"><field name="name">القاسمية</field><field name="region_id" ref="region_south"/></record>
+
+  <record id="city_nabatieh" model="parish.city"><field name="name">النبطية</field><field name="region_id" ref="region_nabatieh"/></record>
+  <record id="city_bint_jbeil" model="parish.city"><field name="name">بنت جبيل</field><field name="region_id" ref="region_nabatieh"/></record>
+  <record id="city_marjeyoun" model="parish.city"><field name="name">مرجعيون</field><field name="region_id" ref="region_nabatieh"/></record>
+  <record id="city_hasbaya" model="parish.city"><field name="name">حاصبيا</field><field name="region_id" ref="region_nabatieh"/></record>
+
+  <!-- كنائس/رعايا تجريبية جاهزة -->
+  <record id="parish_st_joseph" model="parish.parish"><field name="name">رعية مار يوسف</field><field name="city_id" ref="city_jounieh"/></record>
+  <record id="parish_st_george" model="parish.parish"><field name="name">رعية مار جرجس</field><field name="city_id" ref="city_zouk"/></record>
+  <record id="parish_our_lady" model="parish.parish"><field name="name">رعية السيدة العذراء</field><field name="city_id" ref="city_harissa"/></record>
+  <record id="parish_st_john" model="parish.parish"><field name="name">رعية مار يوحنا</field><field name="city_id" ref="city_kleiat"/></record>
+
 </odoo>

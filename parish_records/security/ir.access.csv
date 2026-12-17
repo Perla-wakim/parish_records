@@ -2,12 +2,12 @@ id,name,model_id,group_id/id,operation,domain
 access_partner_read,partner read,res.partner,parish_records.group_user,r,
 access_place_read,place read,parish.place,parish_records.group_user,r,
 access_place_manager,place all,parish.place,parish_records.group_manager,crud,
-access_region_read,region create/edit,parish.region,parish_records.group_user,cru,
-access_region_manager,region all,parish.region,parish_records.group_manager,crud,
-access_city_read,city create/edit,parish.city,parish_records.group_user,cru,
-access_city_manager,city all,parish.city,parish_records.group_manager,crud,
-access_parish_read,parish create/edit,parish.parish,parish_records.group_user,cru,
-access_parish_manager,parish all,parish.parish,parish_records.group_manager,crud,
+access_region_read,region read only,parish.region,parish_records.group_user,r,
+access_region_manager,region read only,parish.region,parish_records.group_manager,r,
+access_city_read,city read only,parish.city,parish_records.group_user,r,
+access_city_manager,city read only,parish.city,parish_records.group_manager,r,
+access_parish_read,church create/edit,parish.parish,parish_records.group_user,cru,
+access_parish_manager,church all,parish.parish,parish_records.group_manager,crud,
 access_baptism_user,baptism own,parish.baptism,parish_records.group_user,cru,"[('create_uid', '=', user.id)]"
 access_baptism_manager,baptism all,parish.baptism,parish_records.group_manager,crud,
 access_freestatus_user,freestatus own,parish.freestatus,parish_records.group_user,cru,"[('create_uid', '=', user.id)]"
