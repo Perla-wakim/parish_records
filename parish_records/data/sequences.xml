@@ -1,0 +1,33 @@
+<odoo noupdate="1">
+  <record id="seq_baptism" model="ir.sequence">
+    <field name="name">Baptism certificates</field>
+    <field name="code">parish.baptism</field>
+    <field name="prefix">BAP-%(year)s-</field>
+    <field name="padding">3</field>
+    <field name="number_increment">1</field>
+  </record>
+
+  <record id="seq_freestatus" model="ir.sequence">
+    <field name="name">Free status certificates</field>
+    <field name="code">parish.freestatus</field>
+    <field name="prefix">FRE-%(year)s-</field>
+    <field name="padding">3</field>
+    <field name="number_increment">1</field>
+  </record>
+
+  <record id="seq_marriage" model="ir.sequence">
+    <field name="name">Marriage certificates</field>
+    <field name="code">parish.marriage</field>
+    <field name="prefix">MAR-%(year)s-</field>
+    <field name="padding">3</field>
+    <field name="number_increment">1</field>
+  </record>
+
+  <record id="seq_death" model="ir.sequence">
+    <field name="name">Death certificates</field>
+    <field name="code">parish.death</field>
+    <field name="prefix">DEA-%(year)s-</field>
+    <field name="padding">3</field>
+    <field name="number_increment">1</field>
+  </record>
+</odoo>

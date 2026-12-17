@@ -4,23 +4,24 @@
 <field name="arch" type="xml"><list><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="parish"/></list></field></record>
 <record id="baptism_form" model="ir.ui.view"><field name="name">baptism.form</field><field name="model">parish.baptism</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
- <div class="pr_head">
-  <div class="pr_diocese"><div class="pr_row"><span>رعية</span><field name="parish"/></div><p>لأبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div>
-  <img src="/parish_records/static/description/crest.png" alt="شعار"/>
-  <div class="pr_row pr_no"><span>رقم الصادر</span><field name="issue_no"/></div>
- </div>
- <h2>شهادة ولادة وعماد</h2>
- <div class="pr_row pr_half"><span>سجل</span><field name="register"/><span>رقم</span><field name="register_no"/></div>
- <div class="pr_row"><span>اسم المعتمد: بالمناداة</span><field name="name"/><span>بالعماد</span><field name="baptism_name"/></div>
- <div class="pr_row"><span>الأب وشهرته</span><field name="father"/></div>
- <div class="pr_row"><span>الأم وشهرتها</span><field name="mother"/></div>
- <div class="pr_row"><span>العرّاب</span><field name="godfather"/></div>
- <div class="pr_row"><span>العرّابة</span><field name="godmother"/></div>
- <div class="pr_row"><span>مكان وتاريخ الولادة</span><field name="birth_place"/><field name="birth_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>مكان وتاريخ العماد والتثبيت</span><field name="baptism_place"/><field name="baptism_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>الكاهن المعمِّد</span><field name="priest"/></div>
- <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town"/><span>للاعتماد عليها عند الاقتضاء</span></div>
- <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date" options="{'numeric': true}"/><b>التوقيع</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
+  <div class="pr_id"><span>رقم الصادر</span><field name="issue_no"/></div>
+  <div class="pr_head">
+   <div class="pr_diocese"><div class="pr_row"><span>رعية</span><field name="parish" options="{'no_create': true}"/></div><p>لأبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div>
+   <img src="/parish_records/static/description/crest.png" alt="شعار"/>
+  </div>
+  <h2>شهادة ولادة وعماد</h2>
+  <div class="pr_row pr_half"><span>سجل</span><field name="register"/><span>رقم</span><field name="register_no"/></div>
+  <div class="pr_row"><span>اسم المعتمد: بالمناداة</span><field name="name" options="{'no_create': true}"/><span>بالعماد</span><field name="baptism_name"/></div>
+  <div class="pr_row"><span>الأب وشهرته</span><field name="father" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>الأم وشهرتها</span><field name="mother" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>العرّاب</span><field name="godfather" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>العرّابة</span><field name="godmother" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ الولادة</span><field name="birth_place" options="{'no_create': true}"/><field name="birth_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ العماد والتثبيت</span><field name="baptism_place" options="{'no_create': true}"/><field name="baptism_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>الكاهن المعمِّد</span><field name="priest" options="{'no_create': true}"/></div>
+  <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town" options="{'no_create': true}"/><span>للاعتماد عليها عند الاقتضاء</span></div>
+  <div class="pr_row pr_foot"><field name="issue_place" options="{'no_create': true}"/><span>في</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span><div class="pr_blank"/></div>
 </sheet></form></field></record>
 
 <!-- مطلق حال -->
@@ -28,87 +29,101 @@
 <field name="arch" type="xml"><list><field name="issue_no"/><field name="name"/><field name="father"/><field name="mother"/><field name="parish"/></list></field></record>
 <record id="freestatus_form" model="ir.ui.view"><field name="name">freestatus.form</field><field name="model">parish.freestatus</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
- <div class="pr_head">
-  <div class="pr_diocese"><p>لأبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div>
-  <img src="/parish_records/static/description/crest.png" alt="شعار"/>
-  <div class="pr_row pr_no"><span>رقم الصادر</span><field name="issue_no"/></div>
- </div>
- <h2>شهادة ولادة وعماد ومطلق حال (١)</h2>
- <div class="pr_row"><span>بعد التحري والتدقيق نشهد ونثبت أن</span><field name="name"/><span>ابن</span><field name="father"/></div>
- <div class="pr_row"><span>والدته</span><field name="mother"/><span>من أبناء كنيسة</span><field name="church"/><span>بلدة</span><field name="town"/></div>
- <div class="pr_row"><span>المولود في</span><field name="birth_place"/><span>بتاريخ</span><field name="birth_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>المعمَّد(ة) والمثبت(ة) بتاريخ</span><field name="baptism_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>الكاهن المعمِّد:</span><field name="priest"/></div>
- <div class="pr_row"><span>العرّاب:</span><field name="godfather"/></div>
- <div class="pr_row"><span>العرّابة:</span><field name="godmother"/></div>
- <div class="pr_row pr_text"><span>لا يزال حتى تاريخه غير مرتبط(ة) بعهد خطبة أو عقد زواج ولا يمنع زواجه(ا) مانع (٢) من</span><field name="impediment"/></div>
- <p class="pr_center">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p>
- <div class="pr_row pr_foot"><field name="issue_place"/><span>في</span><field name="issue_date" options="{'numeric': true}"/><b>التوقيع</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
- <div class="pr_row pr_half"><span>خادم رعية</span><field name="parish"/></div>
- <div class="pr_row"><field name="needs_permit"/><span>(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div>
- <div invisible="not needs_permit">
-  <div class="pr_row"><span>نأذن بزواج ابنتنا</span><field name="daughter" required="needs_permit"/><span>روم كاثوليك</span></div>
-  <div class="pr_row"><span>من بلدة</span><field name="daughter_town" required="needs_permit"/><span>على الشاب</span><field name="young_man" required="needs_permit"/></div>
-  <div class="pr_row"><span>من بلدة</span><field name="man_town" required="needs_permit"/><span>على أن تجرى المعاملات اللازمة من قبل مرجعه الروحي المختص.</span></div>
-  <p class="pr_end">مصادقة راعي الأبرشية</p>
- </div>
- <small>(١) تنظم هذه الشهادة استناداً إلى الاستجواب الكنسي الذي يجريه كاهن الرعية خاصة الفقرات ٢٢-٢٣-٢٤<br/>(٢) أنظر الموانع المدرجة في الاستجواب الكنسي ص٣<br/>(٣) مخصص للفتاة الذاهبة إلى الكنائس الأخرى</small>
+  <div class="pr_id"><span>رقم الصادر</span><field name="issue_no"/></div>
+  <div class="pr_head">
+   <div class="pr_diocese"><p>لأبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div>
+   <img src="/parish_records/static/description/crest.png" alt="شعار"/>
+  </div>
+  <h2>شهادة ولادة وعماد ومطلق حال (١)</h2>
+  <div class="pr_row"><span>بعد التحري والتدقيق نشهد ونثبت أن</span><field name="name" options="{'no_create': true}"/><span>ابن</span><field name="father" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>والدته</span><field name="mother" options="{'no_create': true}"/><span>من أبناء كنيسة</span><field name="church" options="{'no_create': true}"/><span>بلدة</span><field name="town" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>المولود في</span><field name="birth_place" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>المعمَّد(ة) والمثبت(ة) بتاريخ</span><field name="baptism_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>الكاهن المعمِّد:</span><field name="priest" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>العرّاب:</span><field name="godfather" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>العرّابة:</span><field name="godmother" options="{'no_create': true}"/></div>
+  <div class="pr_row pr_text"><span>لا يزال حتى تاريخه غير مرتبط(ة) بعهد خطبة أو عقد زواج ولا يمنع زواجه(ا) مانع (٢) من</span><field name="impediment"/></div>
+  <p class="pr_center">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p>
+  <div class="pr_row pr_foot"><field name="issue_place" options="{'no_create': true}"/><span>في</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span><div class="pr_blank"/></div>
+  <div class="pr_row pr_half"><span>خادم رعية</span><field name="parish" options="{'no_create': true}"/></div>
+  <div class="pr_row"><field name="needs_permit"/><span>(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div>
+  <div invisible="not needs_permit">
+   <div class="pr_row"><span>نأذن بزواج ابنتنا</span><field name="daughter" required="needs_permit" options="{'no_create': true}"/><span>روم كاثوليك</span></div>
+   <div class="pr_row"><span>من بلدة</span><field name="daughter_town" required="needs_permit" options="{'no_create': true}"/><span>على الشاب</span><field name="young_man" required="needs_permit" options="{'no_create': true}"/></div>
+   <div class="pr_row"><span>من بلدة</span><field name="man_town" required="needs_permit" options="{'no_create': true}"/><span>على أن تجرى المعاملات اللازمة من قبل مرجعه الروحي المختص.</span></div>
+   <p class="pr_end">مصادقة راعي الأبرشية</p>
+  </div>
+  <small>(١) تنظم هذه الشهادة استناداً إلى الاستجواب الكنسي الذي يجريه كاهن الرعية خاصة الفقرات ٢٢-٢٣-٢٤<br/>(٢) أنظر الموانع المدرجة في الاستجواب الكنسي ص٣<br/>(٣) مخصص للفتاة الذاهبة إلى الكنائس الأخرى</small>
 </sheet></form></field></record>
 
 <!-- بيان إكليل -->
 <record id="marriage_list" model="ir.ui.view"><field name="name">marriage.list</field><field name="model">parish.marriage</field>
-<field name="arch" type="xml"><list><field name="name"/><field name="bride"/><field name="date" options="{'numeric': true}"/><field name="place"/></list></field></record>
+<field name="arch" type="xml"><list><field name="issue_no"/><field name="name"/><field name="bride"/><field name="date" options="{'numeric': true}"/><field name="place"/></list></field></record>
 <record id="marriage_form" model="ir.ui.view"><field name="name">marriage.form</field><field name="model">parish.marriage</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
- <div class="pr_head"><div class="pr_diocese"><p>أبرشية<br/>صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div><img src="/parish_records/static/description/crest.png" alt="شعار"/></div>
- <h2>بيان إكليل</h2><p class="pr_center">(يرسل إلى المطرانية)</p>
- <div class="pr_row"><span>اسم الزوج وشهرته</span><field name="name"/></div>
- <div class="pr_row"><span>اسم والده</span><field name="groom_father"/></div>
- <div class="pr_row"><span>اسم والدته</span><field name="groom_mother"/></div>
- <div class="pr_row"><span>مكان وتاريخ ولادته</span><field name="groom_birth_place"/><field name="groom_birth_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>اسم الإشبين</span><field name="best_man"/></div>
- <div class="pr_row"><span>اسم الزوجة وشهرتها</span><field name="bride"/></div>
- <div class="pr_row"><span>اسم والدها</span><field name="bride_father"/></div>
- <div class="pr_row"><span>اسم والدتها</span><field name="bride_mother"/></div>
- <div class="pr_row"><span>مكان وتاريخ ولادتها</span><field name="bride_birth_place"/><field name="bride_birth_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>طائفتها</span><field name="bride_sect"/></div>
- <div class="pr_row"><span>اسم الإشبينة</span><field name="bridesmaid"/></div>
- <div class="pr_row"><span>مكان الإكليل</span><field name="place"/></div>
- <div class="pr_row"><span>تاريخ الإكليل</span><field name="date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>الكاهن المكلِّل</span><field name="priest"/></div>
- <div class="pr_row"><span>رقم الإذن</span><field name="permit_no"/></div>
- <div class="pr_row"><span>تاريخ الإذن</span><field name="permit_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
- <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
+  <div class="pr_id"><span>رقم الصادر</span><field name="issue_no"/></div>
+  <div class="pr_head"><div class="pr_diocese"><p>أبرشية<br/>صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div><img src="/parish_records/static/description/crest.png" alt="شعار"/></div>
+  <h2>بيان إكليل</h2><p class="pr_center">(يرسل إلى المطرانية)</p>
+  <div class="pr_row"><span>اسم الزوج وشهرته</span><field name="name" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم والده</span><field name="groom_father" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم والدته</span><field name="groom_mother" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ ولادته</span><field name="groom_birth_place" options="{'no_create': true}"/><field name="groom_birth_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>اسم الإشبين</span><field name="best_man" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم الزوجة وشهرتها</span><field name="bride" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم والدها</span><field name="bride_father" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم والدتها</span><field name="bride_mother" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ ولادتها</span><field name="bride_birth_place" options="{'no_create': true}"/><field name="bride_birth_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>طائفتها</span><field name="bride_sect"/></div>
+  <div class="pr_row"><span>اسم الإشبينة</span><field name="bridesmaid" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>مكان الإكليل</span><field name="place" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>تاريخ الإكليل</span><field name="date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>الكاهن المكلِّل</span><field name="priest" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>رقم الإذن</span><field name="permit_no"/></div>
+  <div class="pr_row"><span>تاريخ الإذن</span><field name="permit_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
+  <div class="pr_sign_blank"><span>إمضاء الخوري</span><div class="pr_blank"/></div>
 </sheet></form></field></record>
 
 <!-- بيان وفاة -->
 <record id="death_list" model="ir.ui.view"><field name="name">death.list</field><field name="model">parish.death</field>
-<field name="arch" type="xml"><list><field name="name"/><field name="father"/><field name="death_date" options="{'numeric': true}"/><field name="death_place"/></list></field></record>
+<field name="arch" type="xml"><list><field name="issue_no"/><field name="name"/><field name="father"/><field name="death_date" options="{'numeric': true}"/><field name="death_place"/></list></field></record>
 <record id="death_form" model="ir.ui.view"><field name="name">death.form</field><field name="model">parish.death</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
- <div class="pr_head"><div class="pr_diocese"><p>أبرشية<br/>صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div><img src="/parish_records/static/description/crest.png" alt="شعار"/></div>
- <h2>بيان وفاة</h2><p class="pr_center">(يرسل إلى المطرانية)</p>
- <div class="pr_row"><span>اسم المتوفى وشهرته</span><field name="name"/></div>
- <div class="pr_row"><span>اسم والده</span><field name="father"/></div>
- <div class="pr_row"><span>اسم أمه</span><field name="mother"/></div>
- <div class="pr_row"><span>مكان وتاريخ ميلاده</span><field name="birth_place"/><field name="birth_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>مكان وتاريخ وفاته</span><field name="death_place"/><field name="death_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>سبب الوفاة</span><field name="cause"/></div>
- <div class="pr_row"><span>قبوله الأسرار</span><field name="sacraments"/></div>
- <div class="pr_row"><span>مكان وتاريخ الجناز</span><field name="funeral_place"/><field name="funeral_date" options="{'numeric': true}"/></div>
- <div class="pr_row"><span>مكان الدفن</span><field name="burial_place"/></div>
- <div class="pr_row"><span>الكاهن المجنِّز</span><field name="priest"/></div>
- <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
- <div class="pr_row pr_foot"><b>إمضاء الخوري</b><field name="signature" widget="pr_signature" class="pr_sign"/></div>
+  <div class="pr_id"><span>رقم الصادر</span><field name="issue_no"/></div>
+  <div class="pr_head"><div class="pr_diocese"><p>أبرشية<br/>صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</p></div><img src="/parish_records/static/description/crest.png" alt="شعار"/></div>
+  <h2>بيان وفاة</h2><p class="pr_center">(يرسل إلى المطرانية)</p>
+  <div class="pr_row"><span>اسم المتوفى وشهرته</span><field name="name" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم والده</span><field name="father" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>اسم أمه</span><field name="mother" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ ميلاده</span><field name="birth_place" options="{'no_create': true}"/><field name="birth_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ وفاته</span><field name="death_place" options="{'no_create': true}"/><field name="death_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>سبب الوفاة</span><field name="cause"/></div>
+  <div class="pr_row"><span>قبوله الأسرار</span><field name="sacraments"/></div>
+  <div class="pr_row"><span>مكان وتاريخ الجناز</span><field name="funeral_place" options="{'no_create': true}"/><field name="funeral_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>مكان الدفن</span><field name="burial_place" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>الكاهن المجنِّز</span><field name="priest" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
+  <div class="pr_sign_blank"><span>إمضاء الخوري</span><div class="pr_blank"/></div>
 </sheet></form></field></record>
+
+<!-- الأماكن -->
+<record id="place_list" model="ir.ui.view"><field name="name">place.list</field><field name="model">parish.place</field>
+<field name="arch" type="xml"><list><field name="name"/><field name="kind"/></list></field></record>
+<record id="place_form" model="ir.ui.view"><field name="name">place.form</field><field name="model">parish.place</field>
+<field name="arch" type="xml"><form><sheet><div class="oe_title"><h1><field name="name" placeholder="اسم المكان"/></h1></div><group><field name="kind"/></group></sheet></form></field></record>
 
 <record id="baptism_action" model="ir.actions.act_window"><field name="name">شهادة ولادة وعماد</field><field name="res_model">parish.baptism</field><field name="view_mode">list,form</field></record>
 <record id="freestatus_action" model="ir.actions.act_window"><field name="name">مطلق حال</field><field name="res_model">parish.freestatus</field><field name="view_mode">list,form</field></record>
 <record id="marriage_action" model="ir.actions.act_window"><field name="name">بيان إكليل</field><field name="res_model">parish.marriage</field><field name="view_mode">list,form</field></record>
 <record id="death_action" model="ir.actions.act_window"><field name="name">بيان وفاة</field><field name="res_model">parish.death</field><field name="view_mode">list,form</field></record>
-<menuitem groups="parish_records.group_user" id="baptism_app" name="شهادة ولادة وعماد" action="baptism_action" web_icon="parish_records,static/description/baptism.png"/>
-<menuitem groups="parish_records.group_user" id="freestatus_app" name="مطلق حال" action="freestatus_action" web_icon="parish_records,static/description/freestatus.png"/>
-<menuitem groups="parish_records.group_user" id="marriage_app" name="بيان إكليل" action="marriage_action" web_icon="parish_records,static/description/marriage.png"/>
-<menuitem groups="parish_records.group_user" id="death_app" name="بيان وفاة" action="death_action" web_icon="parish_records,static/description/death.png"/>
+<record id="place_action" model="ir.actions.act_window"><field name="name">الأماكن</field><field name="res_model">parish.place</field><field name="view_mode">list,form</field></record>
+
+<menuitem id="parish_root" name="سجلات الرعية" web_icon="parish_records,static/description/crest.png" groups="parish_records.group_user"/>
+<menuitem groups="parish_records.group_user" id="baptism_menu" name="شهادة ولادة وعماد" parent="parish_root" action="baptism_action"/>
+<menuitem groups="parish_records.group_user" id="freestatus_menu" name="مطلق حال" parent="parish_root" action="freestatus_action"/>
+<menuitem groups="parish_records.group_user" id="marriage_menu" name="بيان إكليل" parent="parish_root" action="marriage_action"/>
+<menuitem groups="parish_records.group_user" id="death_menu" name="بيان وفاة" parent="parish_root" action="death_action"/>
+<menuitem groups="parish_records.group_manager" id="place_menu" name="الأماكن" parent="parish_root" action="place_action"/>
 </odoo>

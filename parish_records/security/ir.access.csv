@@ -1,4 +1,7 @@
 id,name,model_id,group_id/id,operation,domain
+access_partner_read,partner read,res.partner,parish_records.group_user,r,
+access_place_read,place read,parish.place,parish_records.group_user,r,
+access_place_manager,place all,parish.place,parish_records.group_manager,crud,
 access_baptism_user,baptism own,parish.baptism,parish_records.group_user,cru,"[('create_uid', '=', user.id)]"
 access_baptism_manager,baptism all,parish.baptism,parish_records.group_manager,crud,
 access_freestatus_user,freestatus own,parish.freestatus,parish_records.group_user,cru,"[('create_uid', '=', user.id)]"
