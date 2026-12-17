@@ -53,11 +53,11 @@ class ResPartner(models.Model):
 
     @api.model
     def name_get(self):
-        if not self.env.context.get('parish_certificate_name'):
-            return super().name_get()
-        default = dict(super().name_get())
         result = []
         for partner in self:
-            label = partner._parish_certificate_label()
-            result.append((partner.id, label or default.get(partner.id, '')))
+            if not self.env.context.get('parish_certificate_name'):
+                label = partner.name or ''
+            else:
+                label = partner._parish_certificate_label()
+            result.append((partner.id, label))
         return result
