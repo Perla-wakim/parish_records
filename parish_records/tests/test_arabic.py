@@ -75,7 +75,7 @@ class TestParishRecords(TransactionCase):
             return self.env['res.users'].create({
                 'name': login,
                 'login': login,
-                'groups_id': [(6, 0, [group.id])],
+                'group_ids': [(6, 0, [group.id])],
             })
 
         first, second = user('first'), user('second')
