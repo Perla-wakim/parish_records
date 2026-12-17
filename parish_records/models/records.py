@@ -7,12 +7,12 @@ from odoo.exceptions import ValidationError
 ARABIC = re.compile(r'[\u0621-\u065F\u0660-\u0669\u0670-\u06D3\u060C\u061B\u061F0-9\s.,:;()/\-]+')
 
 
-def _person(string):
+def _person(string, gender=None):
     """A person is always chosen from an existing contact (validation)."""
-    return fields.Many2one(
-        'res.partner', string,
-        domain="[('is_company', '=', False)]",
-    )
+    domain = [('is_company', '=', False)]
+    if gender:
+        domain.append(('gender', '=', gender))
+    return fields.Many2one('res.partner', string, domain=domain)
 
 
 def _place(string):
@@ -240,15 +240,15 @@ class ParishBaptism(models.Model):
     register_no = fields.Char('رقم', required=True)
     name = _person('بالمناداة')
     baptism_name = fields.Char('بالعماد', required=True)
-    father = _person('الأب وشهرته')
-    mother = _person('الأم وشهرتها')
-    godfather = _person('العرّاب')
-    godmother = _person('العرّابة')
+    father = _person('الأب وشهرته', 'male')
+    mother = _person('الأم وشهرتها', 'female')
+    godfather = _person('العرّاب', 'male')
+    godmother = _person('العرّابة', 'female')
     birth_place = _place('مكان الولادة')
     birth_date = _date('تاريخ الولادة')
     baptism_place = _place('مكان العماد والتثبيت')
     baptism_date = _date('تاريخ العماد والتثبيت')
-    priest = _person('الكاهن المعمِّد')
+    priest = _person('الكاهن المعمِّد', 'male')
     town = _place('بلدة السجل')
     issue_place = _place('حررت في')
     issue_date = _date('تاريخ التحرير')
@@ -280,23 +280,23 @@ class ParishFreeStatus(models.Model):
     )
     parish = _place('الرعية')
     name = _person('الاسم')
-    father = _person('ابن / ابنة')
-    mother = _person('والدته')
+    father = _person('ابن / ابنة', 'male')
+    mother = _person('والدته', 'female')
     church = _place('من أبناء كنيسة')
     town = _place('بلدة')
     birth_place = _place('المولود في')
     birth_date = _date('تاريخ الولادة')
     baptism_date = _date('تاريخ العماد والتثبيت')
-    priest = _person('الكاهن المعمِّد')
-    godfather = _person('العرّاب')
-    godmother = _person('العرّابة')
+    priest = _person('الكاهن المعمِّد', 'male')
+    godfather = _person('العرّاب', 'male')
+    godmother = _person('العرّابة', 'female')
     impediment = fields.Char('مانع من', required=True, default='لا يوجد')
     issue_place = _place('حررت في')
     issue_date = _date('تاريخ التحرير')
     needs_permit = fields.Boolean('إذن زواج لفتاة ذاهبة إلى كنيسة أخرى')
-    daughter = _person('نأذن بزواج ابنتنا')
+    daughter = _person('نأذن بزواج ابنتنا', 'female')
     daughter_town = _place('من بلدة (الفتاة)')
-    young_man = _person('على الشاب')
+    young_man = _person('على الشاب', 'male')
     man_town = _place('من بلدة (الشاب)')
     _family_pairs = [('name', 'father')]
 
@@ -332,22 +332,22 @@ class ParishMarriage(models.Model):
         'رقم الصادر', required=True, readonly=True, copy=False,
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.marriage'),
     )
-    name = _person('اسم الزوج وشهرته')
-    groom_father = _person('اسم والده')
-    groom_mother = _person('اسم والدته')
+    name = _person('اسم الزوج وشهرته', 'male')
+    groom_father = _person('اسم والده', 'male')
+    groom_mother = _person('اسم والدته', 'female')
     groom_birth_place = _place('مكان ولادته')
     groom_birth_date = _date('تاريخ ولادته')
-    best_man = _person('اسم الإشبين')
-    bride = _person('اسم الزوجة وشهرتها')
-    bride_father = _person('اسم والدها')
-    bride_mother = _person('اسم والدتها')
+    best_man = _person('اسم الإشبين', 'male')
+    bride = _person('اسم الزوجة وشهرتها', 'female')
+    bride_father = _person('اسم والدها', 'male')
+    bride_mother = _person('اسم والدتها', 'female')
     bride_birth_place = _place('مكان ولادتها')
     bride_birth_date = _date('تاريخ ولادتها')
     bride_sect = fields.Char('طائفتها', required=True)
-    bridesmaid = _person('اسم الإشبينة')
+    bridesmaid = _person('اسم الإشبينة', 'female')
     place = _place('مكان الإكليل')
     date = _date('تاريخ الإكليل')
-    priest = _person('الكاهن المكلِّل')
+    priest = _person('الكاهن المكلِّل', 'male')
     permit_no = fields.Char('رقم الإذن', required=True)
     permit_date = _date('تاريخ الإذن')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
@@ -373,8 +373,8 @@ class ParishDeath(models.Model):
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.death'),
     )
     name = _person('اسم المتوفى وشهرته')
-    father = _person('اسم والده')
-    mother = _person('اسم أمه')
+    father = _person('اسم والده', 'male')
+    mother = _person('اسم أمه', 'female')
     birth_place = _place('مكان ميلاده')
     birth_date = _date('تاريخ ميلاده')
     death_place = _place('مكان وفاته')
@@ -384,7 +384,7 @@ class ParishDeath(models.Model):
     funeral_place = _place('مكان الجناز')
     funeral_date = _date('تاريخ الجناز')
     burial_place = _place('مكان الدفن')
-    priest = _person('الكاهن المجنِّز')
+    priest = _person('الكاهن المجنِّز', 'male')
     issue_date = _date('تاريخ التحرير')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
     _family_pairs = [('name', 'father')]
