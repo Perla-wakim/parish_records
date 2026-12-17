@@ -1,0 +1,42 @@
+<odoo noupdate="1">
+  <record id="region_keserwan" model="parish.region">
+    <field name="name">كسروان</field>
+  </record>
+  <record id="region_kleiat" model="parish.region">
+    <field name="name">كليعات</field>
+  </record>
+
+  <record id="city_jounieh" model="parish.city">
+    <field name="name">جونيه</field>
+    <field name="region_id" ref="region_keserwan"/>
+  </record>
+  <record id="city_zouk" model="parish.city">
+    <field name="name">زوق مكايل</field>
+    <field name="region_id" ref="region_keserwan"/>
+  </record>
+  <record id="city_harissa" model="parish.city">
+    <field name="name">حريصا</field>
+    <field name="region_id" ref="region_keserwan"/>
+  </record>
+  <record id="city_kleiat" model="parish.city">
+    <field name="name">كليعات</field>
+    <field name="region_id" ref="region_kleiat"/>
+  </record>
+
+  <record id="parish_st_joseph" model="parish.parish">
+    <field name="name">رعية مار يوسف</field>
+    <field name="city_id" ref="city_jounieh"/>
+  </record>
+  <record id="parish_st_george" model="parish.parish">
+    <field name="name">رعية مار جرجس</field>
+    <field name="city_id" ref="city_zouk"/>
+  </record>
+  <record id="parish_our_lady" model="parish.parish">
+    <field name="name">رعية السيدة العذراء</field>
+    <field name="city_id" ref="city_harissa"/>
+  </record>
+  <record id="parish_st_john" model="parish.parish">
+    <field name="name">رعية مار يوحنا</field>
+    <field name="city_id" ref="city_kleiat"/>
+  </record>
+</odoo>

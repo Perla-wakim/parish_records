@@ -42,6 +42,46 @@ def _check_not_future(record):
             raise ValidationError('لا يمكن إدخال تاريخ في المستقبل في حقل: %s' % field.string)
 
 
+def _validate_people(record):
+    """Gender, uniqueness and family-name rules for a certificate."""
+    seen = {}
+    for name, field in record._fields.items():
+        if field.type != 'many2one' or field.comodel_name != 'res.partner':
+            continue
+        partner = record[name]
+        if not partner:
+            continue
+        if partner.id in seen:
+            raise ValidationError(
+                'لا يمكن أن يكون %s هو نفسه %s في الشهادة'
+                % (record._fields[seen[partner.id]].string, field.string)
+            )
+        seen[partner.id] = name
+
+    for name, expected in (record._gender_map or {}).items():
+        partner = record[name]
+        if not partner:
+            continue
+        if not partner.gender:
+            raise ValidationError('الرجاء تحديد الجنس في جهة الاتصال: %s' % partner.display_name)
+        if partner.gender != expected:
+            raise ValidationError(
+                'يجب أن يكون %s %s'
+                % (record._fields[name].string, 'ذكر' if expected == 'male' else 'أنثى')
+            )
+
+    for person_field, father_field in (record._family_pairs or []):
+        person, father = record[person_field], record[father_field]
+        if not person or not father:
+            continue
+        if person.gender != 'male':
+            continue
+        if not person.family_name or not father.family_name:
+            raise ValidationError('الرجاء إدخال الاسم العائلي في جهة الاتصال قبل حفظ الشهادة.')
+        if person.family_name.strip().casefold() != father.family_name.strip().casefold():
+            raise ValidationError('يجب أن يتطابق الاسم العائلي للرجل مع اسم والده.')
+
+
 class ParishArabicMixin(models.AbstractModel):
     _name = 'parish.arabic.mixin'
     _description = 'Arabic-only text'
@@ -81,25 +121,115 @@ class ParishSignatureMixin(models.AbstractModel):
     signature = fields.Image('التوقيع', max_width=200, max_height=200)
 
 
+class ParishPeopleMixin(models.AbstractModel):
+    _name = 'parish.people.mixin'
+    _description = 'People validation'
+    _gender_map = {}
+    _family_pairs = []
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for record in records:
+            _validate_people(record)
+        return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        for record in self:
+            _validate_people(record)
+        return result
+
+
+class ParishRegion(models.Model):
+    _name = 'parish.region'
+    _inherit = 'parish.arabic.mixin'
+    _description = 'منطقة'
+    _order = 'name'
+
+    name = fields.Char('المنطقة', required=True)
+    city_ids = fields.One2many('parish.city', 'region_id', 'المدن')
+
+
+class ParishCity(models.Model):
+    _name = 'parish.city'
+    _inherit = 'parish.arabic.mixin'
+    _description = 'مدينة'
+    _order = 'name'
+
+    name = fields.Char('المدينة', required=True)
+    region_id = fields.Many2one('parish.region', 'المنطقة', required=True)
+    parish_ids = fields.One2many('parish.parish', 'city_id', 'الرعايا')
+
+
+class ParishParish(models.Model):
+    _name = 'parish.parish'
+    _inherit = 'parish.arabic.mixin'
+    _description = 'رعية'
+    _order = 'name'
+
+    name = fields.Char('الرعية', required=True)
+    city_id = fields.Many2one('parish.city', 'المدينة', required=True)
+
+
 class ParishPlace(models.Model):
     _name = 'parish.place'
     _inherit = 'parish.arabic.mixin'
     _description = 'مكان'
     _order = 'name'
 
-    name = fields.Char('الاسم', required=True)
-    kind = fields.Selection([
-        ('town', 'بلدة'),
-        ('parish', 'رعية'),
-        ('church', 'كنيسة'),
-        ('other', 'أخرى'),
-    ], 'النوع', default='town')
+    region_id = fields.Many2one('parish.region', 'المنطقة', required=True)
+    city_id = fields.Many2one(
+        'parish.city', 'المدينة', required=True,
+        domain="[('region_id', '=', region_id)]",
+    )
+    parish_id = fields.Many2one(
+        'parish.parish', 'الرعية', required=True,
+        domain="[('city_id', '=', city_id)]",
+    )
+    name = fields.Char('الاسم', compute='_compute_name', store=True)
+
+    @api.depends('region_id.name', 'city_id.name', 'parish_id.name')
+    def _compute_name(self):
+        for rec in self:
+            rec.name = ' - '.join(filter(None, [
+                rec.parish_id.name, rec.city_id.name, rec.region_id.name,
+            ]))
+
+    @api.onchange('region_id')
+    def _onchange_region(self):
+        self.city_id = False
+        self.parish_id = False
+
+    @api.onchange('city_id')
+    def _onchange_city(self):
+        self.parish_id = False
+
+    @api.constrains('region_id', 'city_id', 'parish_id')
+    def _check_hierarchy(self):
+        for rec in self:
+            if rec.city_id and rec.city_id.region_id != rec.region_id:
+                raise ValidationError('المدينة يجب أن تتبع المنطقة المختارة.')
+            if rec.parish_id and rec.parish_id.city_id != rec.city_id:
+                raise ValidationError('الرعية يجب أن تتبع المدينة المختارة.')
+            duplicate = self.search_count([
+                ('region_id', '=', rec.region_id.id),
+                ('city_id', '=', rec.city_id.id),
+                ('parish_id', '=', rec.parish_id.id),
+                ('id', '!=', rec.id),
+            ])
+            if duplicate:
+                raise ValidationError('هذا المكان موجود مسبقاً.')
 
 
 class ParishBaptism(models.Model):
     _name = 'parish.baptism'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin']
+    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
     _description = 'شهادة ولادة وعماد'
+    _gender_map = {
+        'father': 'male', 'mother': 'female',
+        'godfather': 'male', 'godmother': 'female', 'priest': 'male',
+    }
 
     issue_no = fields.Char(
         'رقم الصادر', required=True, readonly=True, copy=False,
@@ -122,6 +252,7 @@ class ParishBaptism(models.Model):
     town = _place('بلدة السجل')
     issue_place = _place('حررت في')
     issue_date = _date('تاريخ التحرير')
+    _family_pairs = [('name', 'father')]
 
     @api.constrains('birth_date', 'baptism_date', 'issue_date')
     def _check_dates(self):
@@ -135,8 +266,13 @@ class ParishBaptism(models.Model):
 
 class ParishFreeStatus(models.Model):
     _name = 'parish.freestatus'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin']
+    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
     _description = 'مطلق حال'
+    _gender_map = {
+        'father': 'male', 'mother': 'female',
+        'godfather': 'male', 'godmother': 'female',
+        'priest': 'male', 'daughter': 'female', 'young_man': 'male',
+    }
 
     issue_no = fields.Char(
         'رقم الصادر', required=True, readonly=True, copy=False,
@@ -162,6 +298,7 @@ class ParishFreeStatus(models.Model):
     daughter_town = _place('من بلدة (الفتاة)')
     young_man = _person('على الشاب')
     man_town = _place('من بلدة (الشاب)')
+    _family_pairs = [('name', 'father')]
 
     @api.constrains('needs_permit', 'daughter', 'daughter_town', 'young_man', 'man_town')
     def _check_permit(self):
@@ -183,8 +320,13 @@ class ParishFreeStatus(models.Model):
 
 class ParishMarriage(models.Model):
     _name = 'parish.marriage'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin']
+    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
     _description = 'بيان إكليل'
+    _gender_map = {
+        'name': 'male', 'groom_father': 'male', 'groom_mother': 'female',
+        'best_man': 'male', 'bride': 'female', 'bride_father': 'male',
+        'bride_mother': 'female', 'bridesmaid': 'female', 'priest': 'male',
+    }
 
     issue_no = fields.Char(
         'رقم الصادر', required=True, readonly=True, copy=False,
@@ -209,6 +351,7 @@ class ParishMarriage(models.Model):
     permit_no = fields.Char('رقم الإذن', required=True)
     permit_date = _date('تاريخ الإذن')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
+    _family_pairs = [('name', 'groom_father')]
 
     @api.constrains('permit_date', 'date')
     def _check_dates(self):
@@ -219,8 +362,11 @@ class ParishMarriage(models.Model):
 
 class ParishDeath(models.Model):
     _name = 'parish.death'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin']
+    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
     _description = 'بيان وفاة'
+    _gender_map = {
+        'father': 'male', 'mother': 'female', 'priest': 'male',
+    }
 
     issue_no = fields.Char(
         'رقم الصادر', required=True, readonly=True, copy=False,
@@ -241,6 +387,7 @@ class ParishDeath(models.Model):
     priest = _person('الكاهن المجنِّز')
     issue_date = _date('تاريخ التحرير')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
+    _family_pairs = [('name', 'father')]
 
     @api.constrains('birth_date', 'death_date', 'funeral_date', 'issue_date')
     def _check_dates(self):

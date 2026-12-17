@@ -1,0 +1,15 @@
+<odoo>
+<record id="view_partner_form_parish" model="ir.ui.view">
+    <field name="name">res.partner.form.parish</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//sheet" position="inside">
+            <group string="بيانات الشهادات">
+                <field name="gender"/>
+                <field name="family_name"/>
+            </group>
+        </xpath>
+    </field>
+</record>
+</odoo>

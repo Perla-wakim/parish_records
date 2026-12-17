@@ -6,22 +6,37 @@ from odoo.tests.common import TransactionCase
 
 
 class TestParishRecords(TransactionCase):
-    def _partner(self, name='نسخة'):
-        return self.env['res.partner'].create({'name': name})
+    def _partner(self, name='نسخة', gender=False, family_name=False):
+        vals = {'name': name}
+        if gender:
+            vals['gender'] = gender
+        if family_name:
+            vals['family_name'] = family_name
+        return self.env['res.partner'].create(vals)
 
-    def _place(self, name='مكان'):
-        return self.env['parish.place'].create({'name': name})
+    def _place(self):
+        region = self.env['parish.region'].create({'name': 'منطقة اختبار'})
+        city = self.env['parish.city'].create({'name': 'مدينة اختبار', 'region_id': region.id})
+        parish = self.env['parish.parish'].create({'name': 'رعية اختبار', 'city_id': city.id})
+        return self.env['parish.place'].create({
+            'region_id': region.id,
+            'city_id': city.id,
+            'parish_id': parish.id,
+        })
 
     def _values(self):
-        person = self._partner()
+        deceased = self._partner('متوفى', gender='female')
+        father = self._partner('أب', gender='male', family_name='عائلة')
+        mother = self._partner('أم', gender='female')
+        priest = self._partner('كاهن', gender='male')
         place = self._place()
         today = fields.Date.today()
         day = lambda n: fields.Date.to_string(today - timedelta(days=n))
         return {
-            'name': person.id,
-            'father': person.id,
-            'mother': person.id,
-            'priest': person.id,
+            'name': deceased.id,
+            'father': father.id,
+            'mother': mother.id,
+            'priest': priest.id,
             'birth_place': place.id,
             'birth_date': day(20),
             'death_place': place.id,
@@ -64,9 +79,40 @@ class TestParishRecords(TransactionCase):
 
     def test_people_must_be_contacts(self):
         vals = self._values()
-        vals['name'] = self._place('مكان آخر')
+        vals['name'] = self.env['parish.region'].create({'name': 'منطقة غريبة'})
         with self.assertRaises(ValueError):
             self.env['parish.death'].create(vals)
+
+    def test_distinct_people(self):
+        vals = self._values()
+        vals['father'] = vals['name']
+        with self.assertRaises(ValidationError):
+            self.env['parish.death'].create(vals)
+
+    def test_gender_roles(self):
+        vals = self._values()
+        vals['father'] = self._partner('أب آخر', gender='female').id
+        with self.assertRaises(ValidationError):
+            self.env['parish.death'].create(vals)
+
+    def test_mans_family_name_matches_father(self):
+        vals = self._values()
+        vals['name'] = self._partner('رجل', gender='male', family_name='أ').id
+        vals['father'] = self._partner('أب', gender='male', family_name='ب').id
+        with self.assertRaises(ValidationError):
+            self.env['parish.death'].create(vals)
+
+    def test_place_hierarchy(self):
+        region = self.env['parish.region'].create({'name': 'منطقة أخرى'})
+        city = self.env['parish.city'].create({'name': 'مدينة أخرى', 'region_id': region.id})
+        parish = self.env['parish.parish'].create({'name': 'رعية أخرى', 'city_id': city.id})
+        other_region = self.env['parish.region'].create({'name': 'منطقة ثالثة'})
+        with self.assertRaises(ValidationError):
+            self.env['parish.place'].create({
+                'region_id': other_region.id,
+                'city_id': city.id,
+                'parish_id': parish.id,
+            })
 
     def test_user_access(self):
         group = self.env.ref('parish_records.group_user')
