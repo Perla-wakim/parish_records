@@ -4,7 +4,6 @@
     <field name="model">parish.baptism</field>
     <field name="report_type">qweb-pdf</field>
     <field name="report_name">parish_records.baptism_doc</field>
-    <field name="report_file">parish_records.baptism_doc</field>
     <field name="binding_model_id" ref="model_parish_baptism"/>
     <field name="binding_type">report</field>
 </record>
@@ -13,7 +12,6 @@
     <field name="model">parish.freestatus</field>
     <field name="report_type">qweb-pdf</field>
     <field name="report_name">parish_records.freestatus_doc</field>
-    <field name="report_file">parish_records.freestatus_doc</field>
     <field name="binding_model_id" ref="model_parish_freestatus"/>
     <field name="binding_type">report</field>
 </record>
@@ -22,7 +20,6 @@
     <field name="model">parish.marriage</field>
     <field name="report_type">qweb-pdf</field>
     <field name="report_name">parish_records.marriage_doc</field>
-    <field name="report_file">parish_records.marriage_doc</field>
     <field name="binding_model_id" ref="model_parish_marriage"/>
     <field name="binding_type">report</field>
 </record>
@@ -31,7 +28,6 @@
     <field name="model">parish.death</field>
     <field name="report_type">qweb-pdf</field>
     <field name="report_name">parish_records.death_doc</field>
-    <field name="report_file">parish_records.death_doc</field>
     <field name="binding_model_id" ref="model_parish_death"/>
     <field name="binding_type">report</field>
 </record>
