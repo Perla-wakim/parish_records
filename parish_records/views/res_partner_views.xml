@@ -5,10 +5,19 @@
     <field name="inherit_id" ref="base.view_partner_form"/>
     <field name="arch" type="xml">
         <xpath expr="//sheet" position="inside">
-            <group string="بيانات الشهادات">
-                <field name="gender"/>
-                <field name="family_name"/>
-                <field name="arabic_name"/>
+            <group string="بيانات الشهادة">
+                <group>
+                    <field name="gender"/>
+                    <field name="family_name"/>
+                    <field name="arabic_name"/>
+                </group>
+                <group string="العائلة ومكان الولادة">
+                    <field name="father_id" context="{'default_gender': 'male'}"/>
+                    <field name="mother_id" context="{'default_gender': 'female'}"/>
+                    <field name="birth_city_id"/>
+                    <field name="birth_place" context="{'default_city_id': birth_city_id}"/>
+                    <field name="birth_date"/>
+                </group>
             </group>
         </xpath>
     </field>

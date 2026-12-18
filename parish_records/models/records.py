@@ -25,6 +25,38 @@ def _fill_arabic(records, source):
         rec[source + '_ar'] = partner._parish_arabic_name() if partner else False
 
 
+def _autofill_from_contact(rec, person_field, mapping):
+    """Fill empty certificate fields from known contact relations."""
+    person = rec[person_field]
+    if not person:
+        return
+    for target, source in mapping.items():
+        if not rec[target] and person[source]:
+            rec[target] = person[source]
+
+
+_AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
+
+def _ar_date(value):
+    """Date as Arabic-Indic numerals (DD/MM/YYYY) for printed certificates."""
+    if not value:
+        return ''
+    if hasattr(value, 'strftime'):
+        value = value.strftime('%d/%m/%Y')
+    else:
+        value = str(value)
+        # handle ISO YYYY-MM-DD
+        m = re.match(r'^(\d{4})-(\d{2})-(\d{2})$', value)
+        if m:
+            value = '%s/%s/%s' % (m.group(3), m.group(2), m.group(1))
+    return value.translate(_AR_DIGITS)
+
+
+def _norm_name(value):
+    return ' '.join((value or '').strip().casefold().split())
+
+
 def _place(string):
     """A place is always chosen from the editable Places list."""
     return fields.Many2one('parish.place', string)
@@ -73,8 +105,9 @@ def _check_not_future(record):
 
 
 def _validate_people(record):
-    """Gender, uniqueness and family-name rules for a certificate."""
+    """Gender, uniqueness and duplicate-name rules for a certificate."""
     seen = {}
+    names_seen = {}
     for name, field in record._fields.items():
         if field.type != 'many2one' or field.comodel_name != 'res.partner':
             continue
@@ -87,6 +120,20 @@ def _validate_people(record):
                 % (record._fields[seen[partner.id]].string, field.string)
             )
         seen[partner.id] = name
+        # also guard against duplicated names entered as different contacts
+        plain = _norm_name(partner._parish_plain_name())
+        ar = _norm_name(partner._parish_arabic_name())
+        for key in (plain, ar):
+            if not key:
+                continue
+            if key in names_seen and names_seen[key] != partner.id:
+                other = names_seen[key + '__field']
+                raise ValidationError(
+                    'لا يمكن أن يكون %s هو نفسه %s في الشهادة (اسم مكرر)'
+                    % (record._fields[other].string, field.string)
+                )
+            names_seen[key] = partner.id
+            names_seen[key + '__field'] = name
 
     for name, expected in (record._gender_map or {}).items():
         partner = record[name]
@@ -156,6 +203,20 @@ class ParishPeopleMixin(models.AbstractModel):
     _name = 'parish.people.mixin'
     _description = 'People validation'
     _gender_map = {}
+
+    def ar_date(self, value):
+        return _ar_date(value)
+
+    def ar_name(self, partner, ar_field=None):
+        """Arabic-only person name for printed certificates."""
+        self.ensure_one()
+        if ar_field:
+            val = (self[ar_field] or '').strip()
+            if val:
+                return val
+        if not partner:
+            return ''
+        return partner._parish_arabic_name() or ''
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -360,6 +421,16 @@ class ParishBaptism(models.Model):
         'issue_place': 'issue_city_id',
     }
 
+    @api.onchange('name')
+    def _onchange_name_contact(self):
+        _autofill_from_contact(self, 'name', {
+            'father': 'father_id',
+            'mother': 'mother_id',
+            'birth_city_id': 'birth_city_id',
+            'birth_place': 'birth_place',
+            'birth_date': 'birth_date',
+        })
+
     @api.onchange('birth_city_id')
     def _onchange_birth_city_id(self):
         _clear_place_if_city_changed(self, 'birth_place', 'birth_city_id')
@@ -517,6 +588,24 @@ class ParishFreeStatus(models.Model):
     def _onchange_town(self):
         _fill_city_from_place(self, 'town', 'town_city_id')
 
+    @api.onchange('name')
+    def _onchange_name_contact(self):
+        _autofill_from_contact(self, 'name', {
+            'father': 'father_id',
+            'mother': 'mother_id',
+            'birth_city_id': 'birth_city_id',
+            'birth_place': 'birth_place',
+            'birth_date': 'birth_date',
+        })
+
+    @api.onchange('daughter')
+    def _onchange_daughter_contact(self):
+        _autofill_from_contact(self, 'daughter', {
+            'birth_city_id': 'birth_city_id',
+            'birth_place': 'birth_place',
+            'birth_date': 'birth_date',
+        })
+
     @api.onchange('birth_city_id')
     def _onchange_birth_city_id(self):
         _clear_place_if_city_changed(self, 'birth_place', 'birth_city_id')
@@ -664,6 +753,26 @@ class ParishMarriage(models.Model):
         'place': 'place_city_id',
     }
 
+    @api.onchange('name')
+    def _onchange_groom_contact(self):
+        _autofill_from_contact(self, 'name', {
+            'groom_father': 'father_id',
+            'groom_mother': 'mother_id',
+            'groom_birth_city_id': 'birth_city_id',
+            'groom_birth_place': 'birth_place',
+            'groom_birth_date': 'birth_date',
+        })
+
+    @api.onchange('bride')
+    def _onchange_bride_contact(self):
+        _autofill_from_contact(self, 'bride', {
+            'bride_father': 'father_id',
+            'bride_mother': 'mother_id',
+            'bride_birth_city_id': 'birth_city_id',
+            'bride_birth_place': 'birth_place',
+            'bride_birth_date': 'birth_date',
+        })
+
     @api.onchange('groom_birth_city_id')
     def _onchange_groom_birth_city_id(self):
         _clear_place_if_city_changed(self, 'groom_birth_place', 'groom_birth_city_id')
@@ -755,6 +864,16 @@ class ParishDeath(models.Model):
         'birth_place': 'birth_city_id', 'death_place': 'death_city_id',
         'funeral_place': 'funeral_city_id', 'burial_place': 'burial_city_id',
     }
+
+    @api.onchange('name')
+    def _onchange_name_contact(self):
+        _autofill_from_contact(self, 'name', {
+            'father': 'father_id',
+            'mother': 'mother_id',
+            'birth_city_id': 'birth_city_id',
+            'birth_place': 'birth_place',
+            'birth_date': 'birth_date',
+        })
 
     @api.onchange('birth_city_id')
     def _onchange_birth_city_id(self):

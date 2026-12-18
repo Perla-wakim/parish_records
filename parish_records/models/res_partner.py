@@ -42,6 +42,30 @@ class ResPartner(models.Model):
     ], string='الجنس')
     family_name = fields.Char('الاسم العائلي')
     arabic_name = fields.Char('الاسم بالعربية')
+    father_id = fields.Many2one(
+        'res.partner', string='الأب', domain=[('is_company', '=', False)],
+    )
+    mother_id = fields.Many2one(
+        'res.partner', string='الأم', domain=[('is_company', '=', False)],
+    )
+    birth_city_id = fields.Many2one('parish.city', string='مدينة الولادة')
+    birth_place = fields.Many2one(
+        'parish.parish', string='مكان الولادة',
+        domain="[('city_id', '=', birth_city_id)]",
+    )
+    birth_date = fields.Date(string='تاريخ الولادة')
+
+    @api.onchange('birth_city_id')
+    def _onchange_birth_city_id_parish(self):
+        for rec in self:
+            if rec.birth_place and rec.birth_place.city_id != rec.birth_city_id:
+                rec.birth_place = False
+
+    @api.onchange('birth_place')
+    def _onchange_birth_place_parish(self):
+        for rec in self:
+            if rec.birth_place:
+                rec.birth_city_id = rec.birth_place.city_id
 
     def _parish_plain_name(self):
         """First + last name only, as typed, without any company."""

@@ -59,6 +59,44 @@ class TestParishRecords(TransactionCase):
         record.write({'name': latin.id})
         self.assertEqual(record.name, latin)
 
+    def test_contact_autofill_relations(self):
+        father = self._partner('الأب', gender='male')
+        mother = self._partner('الأم', gender='female')
+        place = self._place()
+        child = self._partner('الابن', gender='male')
+        child.write({
+            'father_id': father.id,
+            'mother_id': mother.id,
+            'birth_city_id': place.city_id.id,
+            'birth_place': place.id,
+            'birth_date': fields.Date.today() - timedelta(days=20),
+        })
+        rec = self.env['parish.death'].new({'name': child.id})
+        rec._onchange_name_contact()
+        self.assertEqual(rec.father, father)
+        self.assertEqual(rec.mother, mother)
+        self.assertEqual(rec.birth_city_id, place.city_id)
+        self.assertEqual(rec.birth_place, place)
+
+    def test_duplicate_name_across_different_contacts_blocked(self):
+        vals = self._values()
+        vals['mother'] = self._partner('أب', gender='female').id  # same visible name as father
+        with self.assertRaises(ValidationError):
+            self.env['parish.death'].create(vals)
+
+    def test_ar_name_helper_prefers_arabic(self):
+        vals = self._values()
+        rec = self.env['parish.death'].create(vals)
+        self.assertTrue(rec.ar_name(rec.name, 'name_ar'))
+        self.assertNotIn('John', rec.ar_name(rec.name, 'name_ar'))
+
+    def test_ar_date_uses_arabic_numerals(self):
+        vals = self._values()
+        rec = self.env['parish.death'].create(vals)
+        out = rec.ar_date(rec.issue_date)
+        self.assertTrue(out)
+        self.assertFalse(any(ch.isdigit() for ch in out))
+
     def test_sequences_are_readonly_and_unique(self):
         first = self.env['parish.death'].create(self._values())
         second = self.env['parish.death'].create(self._values())
