@@ -7,18 +7,18 @@
         margin: 0; padding: 24px 5%;
         background: #fff; color: #222; font-size: 20px;
     }
-    .pr_id {
-        display: flex; align-items: center; gap: 12px;
+    .pr_actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .pr_header {
+        display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
         border-bottom: 2px solid #222; margin-bottom: 12px; padding-bottom: 4px;
-        font-weight: bold;
-        > .o_field_widget { flex: 1; width: auto;
-            input, span { color: #14406b; font-size: 20px; }
-        }
-    }
-    .pr_head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
         img { width: 100px; }
     }
-    .pr_diocese { text-align: center; font-weight: bold; }
+    .pr_header_right { text-align: right; flex: 1; font-weight: bold; }
+    .pr_header_left { text-align: left; flex: 1; font-weight: bold; }
+    .pr_parish { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 4px;
+        > .o_field_widget { width: auto; min-width: 120px; }
+    }
+    .pr_diocese { text-align: right; font-weight: bold; }
     h2 { text-align: center; color: #222; font-size: 34px; font-weight: bold; margin: 12px 0; }
     .pr_row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px;
         > span, > b { white-space: nowrap; }

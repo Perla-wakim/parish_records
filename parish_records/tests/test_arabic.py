@@ -100,6 +100,31 @@ class TestParishRecords(TransactionCase):
         self.assertFalse(any('0' <= ch <= '9' for ch in out))
         self.assertTrue(any('\u0660' <= ch <= '\u0669' for ch in out))
 
+    def test_deceased_contact_shows_merhoum(self):
+        father = self._partner('أب', gender='male')
+        father.is_deceased = True
+        self.assertTrue(father._parish_certificate_name().startswith('مرحوم'))
+        self.assertTrue(father._parish_arabic_name().startswith('مرحوم'))
+        vals = self._values()
+        vals['father'] = father.id
+        rec = self.env['parish.death'].create(vals)
+        self.assertTrue(rec.ar_name(rec.father).startswith('مرحوم'))
+
+    def test_register_and_sect_autofill_from_contact(self):
+        contact = self._partner('شخص', gender='male')
+        contact.write({'register': 'سجل', 'register_no': '١٢٣', 'sect': 'كاثوليكي'})
+        baptism = self.env['parish.baptism'].new({})
+        baptism.name = contact
+        baptism._onchange_name_contact()
+        self.assertEqual(baptism.register, 'سجل')
+        self.assertEqual(baptism.register_no, '١٢٣')
+        bride = self._partner('عروس', gender='female')
+        bride.sect = 'كاثوليكي'
+        marriage = self.env['parish.marriage'].new({})
+        marriage.bride = bride
+        marriage._onchange_bride_contact()
+        self.assertEqual(marriage.bride_sect, 'كاثوليكي')
+
     def test_sequences_are_readonly_and_unique(self):
         first = self.env['parish.death'].create(self._values())
         second = self.env['parish.death'].create(self._values())

@@ -123,7 +123,7 @@ def _validate_people(record):
         seen[partner.id] = name
         # also guard against duplicated names entered as different contacts
         plain = _norm_name(partner._parish_plain_name())
-        ar = _norm_name(partner._parish_arabic_name())
+        ar = _norm_name(partner._parish_base_arabic_name())
         for key in (plain, ar):
             if not key:
                 continue
@@ -211,9 +211,12 @@ class ParishPeopleMixin(models.AbstractModel):
     def ar_name(self, partner, ar_field=None):
         """Arabic-only person name for printed certificates."""
         self.ensure_one()
+        deceased = bool(partner and partner.is_deceased)
         if ar_field:
             val = (self[ar_field] or '').strip()
             if val:
+                if deceased and not val.startswith('مرحوم'):
+                    return 'مرحوم ' + val
                 return val
         if not partner:
             return ''
@@ -348,6 +351,7 @@ class ParishBaptism(models.Model):
     _inherit = [
         'parish.arabic.mixin', 'parish.signature.mixin',
         'parish.people.mixin', 'parish.city.mixin',
+        'mail.thread', 'mail.activity.mixin',
     ]
     _description = 'شهادة ولادة وعماد'
     _gender_map = {
@@ -430,6 +434,8 @@ class ParishBaptism(models.Model):
             'birth_city_id': 'birth_city_id',
             'birth_place': 'birth_place',
             'birth_date': 'birth_date',
+            'register': 'register',
+            'register_no': 'register_no',
         })
 
     @api.onchange('birth_city_id')
@@ -479,6 +485,7 @@ class ParishFreeStatus(models.Model):
     _inherit = [
         'parish.arabic.mixin', 'parish.signature.mixin',
         'parish.people.mixin', 'parish.city.mixin',
+        'mail.thread', 'mail.activity.mixin',
     ]
     _description = 'مطلق حال'
     _gender_map = {
@@ -659,7 +666,25 @@ class ParishFreeStatus(models.Model):
 
 class ParishMarriage(models.Model):
     _name = 'parish.marriage'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
+    _inherit = [
+        'parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin',
+        'mail.thread', 'mail.activity.mixin',
+    ]
+    city_id = fields.Many2one('parish.city', 'المدينة')
+    parish = fields.Many2one(
+        'parish.parish', 'الرعية', domain="[('city_id', '=', city_id)]",
+    )
+
+    @api.onchange('city_id')
+    def _onchange_city_id(self):
+        if self.parish and self.parish.city_id != self.city_id:
+            self.parish = False
+
+    @api.onchange('parish')
+    def _onchange_parish(self):
+        if self.parish:
+            self.city_id = self.parish.city_id
+
     _description = 'بيان إكليل'
     _gender_map = {
         'name': 'male', 'groom_father': 'male', 'groom_mother': 'female',
@@ -772,6 +797,7 @@ class ParishMarriage(models.Model):
             'bride_birth_city_id': 'birth_city_id',
             'bride_birth_place': 'birth_place',
             'bride_birth_date': 'birth_date',
+            'bride_sect': 'sect',
         })
 
     @api.onchange('groom_birth_city_id')
@@ -807,7 +833,25 @@ class ParishMarriage(models.Model):
 
 class ParishDeath(models.Model):
     _name = 'parish.death'
-    _inherit = ['parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin']
+    _inherit = [
+        'parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin',
+        'mail.thread', 'mail.activity.mixin',
+    ]
+    city_id = fields.Many2one('parish.city', 'المدينة')
+    parish = fields.Many2one(
+        'parish.parish', 'الرعية', domain="[('city_id', '=', city_id)]",
+    )
+
+    @api.onchange('city_id')
+    def _onchange_city_id(self):
+        if self.parish and self.parish.city_id != self.city_id:
+            self.parish = False
+
+    @api.onchange('parish')
+    def _onchange_parish(self):
+        if self.parish:
+            self.city_id = self.parish.city_id
+
     _description = 'بيان وفاة'
     _gender_map = {
         'father': 'male', 'mother': 'female', 'priest': 'male',

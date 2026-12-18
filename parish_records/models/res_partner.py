@@ -42,6 +42,10 @@ class ResPartner(models.Model):
     ], string='الجنس')
     family_name = fields.Char('الاسم العائلي')
     arabic_name = fields.Char('الاسم بالعربية')
+    is_deceased = fields.Boolean('متوفى (مرحوم)')
+    register = fields.Char('سجل')
+    register_no = fields.Char('رقم')
+    sect = fields.Char('الطائفة')
     father_id = fields.Many2one(
         'res.partner', string='الأب', domain=[('is_company', '=', False)],
     )
@@ -67,8 +71,8 @@ class ResPartner(models.Model):
             if rec.birth_place:
                 rec.birth_city_id = rec.birth_place.city_id
 
-    def _parish_plain_name(self):
-        """First + last name only, as typed, without any company."""
+    def _parish_base_name(self):
+        """First + last name only, as typed, without any company or prefix."""
         self.ensure_one()
         name = (self.name or '').strip()
         family = (self.family_name or '').strip()
@@ -77,15 +81,34 @@ class ResPartner(models.Model):
             parts.append(family)
         return ' '.join(parts)
 
-    def _parish_arabic_name(self):
-        """The saved Arabic name if any, otherwise an automatic suggestion."""
+    def _parish_certificate_name(self):
+        """Name shown on certificates: 'مرحوم' prefix for deceased contacts."""
         self.ensure_one()
-        return (self.arabic_name or '').strip() or _to_arabic_name(self._parish_plain_name())
+        base = self._parish_base_name()
+        if self.is_deceased and base and not base.startswith('مرحوم'):
+            return 'مرحوم ' + base
+        return base
 
-    @api.depends('name', 'family_name')
+    def _parish_plain_name(self):
+        return self._parish_certificate_name()
+
+    def _parish_base_arabic_name(self):
+        """Arabic rendering without the deceased prefix (used for comparisons)."""
+        self.ensure_one()
+        return (self.arabic_name or '').strip() or _to_arabic_name(self._parish_base_name())
+
+    def _parish_arabic_name(self):
+        """Arabic name shown on certificates, with 'مرحوم' when deceased."""
+        self.ensure_one()
+        value = self._parish_base_arabic_name()
+        if self.is_deceased and value and not value.startswith('مرحوم'):
+            return 'مرحوم ' + value
+        return value
+
+    @api.depends('name', 'family_name', 'is_deceased')
     @api.depends_context('parish_certificate_name')
     def _compute_display_name(self):
         super()._compute_display_name()
         if self.env.context.get('parish_certificate_name'):
             for partner in self:
-                partner.display_name = partner._parish_plain_name() or partner.display_name
+                partner.display_name = partner._parish_certificate_name() or partner.display_name

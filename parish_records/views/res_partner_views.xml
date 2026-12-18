@@ -8,8 +8,12 @@
             <group string="بيانات الشهادة">
                 <group>
                     <field name="gender"/>
+                    <field name="is_deceased"/>
                     <field name="family_name"/>
                     <field name="arabic_name"/>
+                    <field name="register"/>
+                    <field name="register_no"/>
+                    <field name="sect"/>
                 </group>
                 <group string="العائلة ومكان الولادة">
                     <field name="father_id" context="{'default_gender': 'male'}"/>

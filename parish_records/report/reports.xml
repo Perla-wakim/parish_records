@@ -1,4 +1,41 @@
 <odoo>
+<record id="baptism_report" model="ir.actions.report">
+    <field name="name">طباعة شهادة ولادة وعماد</field>
+    <field name="model">parish.baptism</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">parish_records.baptism_doc</field>
+    <field name="report_file">parish_records.baptism_doc</field>
+    <field name="binding_model_id" ref="model_parish_baptism"/>
+    <field name="binding_type">report</field>
+</record>
+<record id="freestatus_report" model="ir.actions.report">
+    <field name="name">طباعة إفادة خلو موانع زواج</field>
+    <field name="model">parish.freestatus</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">parish_records.freestatus_doc</field>
+    <field name="report_file">parish_records.freestatus_doc</field>
+    <field name="binding_model_id" ref="model_parish_freestatus"/>
+    <field name="binding_type">report</field>
+</record>
+<record id="marriage_report" model="ir.actions.report">
+    <field name="name">طباعة شهادة زواج</field>
+    <field name="model">parish.marriage</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">parish_records.marriage_doc</field>
+    <field name="report_file">parish_records.marriage_doc</field>
+    <field name="binding_model_id" ref="model_parish_marriage"/>
+    <field name="binding_type">report</field>
+</record>
+<record id="death_report" model="ir.actions.report">
+    <field name="name">طباعة شهادة وفاة</field>
+    <field name="model">parish.death</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">parish_records.death_doc</field>
+    <field name="report_file">parish_records.death_doc</field>
+    <field name="binding_model_id" ref="model_parish_death"/>
+    <field name="binding_type">report</field>
+</record>
+
 <template id="baptism_doc">
     <t t-call="web.html_container">
         <t t-foreach="docs" t-as="o">
@@ -13,13 +50,14 @@
                         .pr_doc .pr_sign {margin-top:28px;}
                         .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
                     </style>
-                    <div class="pr_id"><span class="pr_lbl">رقم الصادر: </span><span t-esc="o.issue_no or ''"/></div>
-                    <div class="pr_head">
-                        <div>بطريركية أنطاكية وسائر المشرق للروم الأرثوذكس</div>
-                        <div>أبرشية صور وصيدا للروم الأرثوذكس</div>
-                        <div>رعية <span t-esc="o.parish.display_name if o.parish else ''"/></div>
+                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
+                        <div style="text-align:right; flex:1;">
+                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                        </div>
+                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
-                    <div class="pr_title">شهادة ولادة وعماد</div>
+<div class="pr_title">شهادة ولادة وعماد</div>
 
                     <div class="pr_row"><span class="pr_lbl">سجل: </span><span t-esc="o.register or ''"/> <span class="pr_lbl" style="margin-right:18px;">رقم: </span><span t-esc="o.register_no or ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">بالمناداة: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
@@ -58,13 +96,14 @@
                         .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
                         .pr_doc .pr_center {text-align:center;}
                     </style>
-                    <div class="pr_id"><span class="pr_lbl">رقم الصادر: </span><span t-esc="o.issue_no or ''"/></div>
-                    <div class="pr_head">
-                        <div>بطريركية أنطاكية وسائر المشرق للروم الأرثوذكس</div>
-                        <div>أبرشية صور وصيدا للروم الأرثوذكس</div>
-                        <div>رعية <span t-esc="o.parish.display_name if o.parish else ''"/></div>
+                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
+                        <div style="text-align:right; flex:1;">
+                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                        </div>
+                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
-                    <div class="pr_title">إفادة خلو موانع زواج</div>
+<div class="pr_title">إفادة خلو موانع زواج</div>
 
                     <div class="pr_row"><span class="pr_lbl">اسمه وشهرته: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">اسم أبيه: </span><span t-esc="o.ar_name(o.father, 'father_ar')"/></div>
@@ -107,12 +146,14 @@
                         .pr_doc .pr_sign {margin-top:28px;}
                         .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
                     </style>
-                    <div class="pr_id"><span class="pr_lbl">رقم الصادر: </span><span t-esc="o.issue_no or ''"/></div>
-                    <div class="pr_head">
-                        <div>بطريركية أنطاكية وسائر المشرق للروم الأرثوذكس</div>
-                        <div>أبرشية صور وصيدا للروم الأرثوذكس</div>
+                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
+                        <div style="text-align:right; flex:1;">
+                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                        </div>
+                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
-                    <div class="pr_title">شهادة زواج</div>
+<div class="pr_title">شهادة زواج</div>
                     <div class="pr_row" style="text-align:center; font-weight:700;">العريس</div>
                     <div class="pr_row"><span class="pr_lbl">الاسم والشهرة: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">اسم الأب: </span><span t-esc="o.ar_name(o.groom_father, 'groom_father_ar')"/></div>
@@ -156,12 +197,14 @@
                         .pr_doc .pr_sign {margin-top:28px;}
                         .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
                     </style>
-                    <div class="pr_id"><span class="pr_lbl">رقم الصادر: </span><span t-esc="o.issue_no or ''"/></div>
-                    <div class="pr_head">
-                        <div>بطريركية أنطاكية وسائر المشرق للروم الأرثوذكس</div>
-                        <div>أبرشية صور وصيدا للروم الأرثوذكس</div>
+                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
+                        <div style="text-align:right; flex:1;">
+                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                        </div>
+                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
-                    <div class="pr_title">شهادة وفاة</div>
+<div class="pr_title">شهادة وفاة</div>
                     <div class="pr_row"><span class="pr_lbl">اسم المتوفى: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">اسم الأب: </span><span t-esc="o.ar_name(o.father, 'father_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">اسم الأم وشهرتها: </span><span t-esc="o.ar_name(o.mother, 'mother_ar')"/></div>
