@@ -108,6 +108,7 @@ def _validate_people(record):
     """Gender, uniqueness and duplicate-name rules for a certificate."""
     seen = {}
     names_seen = {}
+    names_seen_field = {}
     for name, field in record._fields.items():
         if field.type != 'many2one' or field.comodel_name != 'res.partner':
             continue
@@ -127,13 +128,13 @@ def _validate_people(record):
             if not key:
                 continue
             if key in names_seen and names_seen[key] != partner.id:
-                other = names_seen[key + '__field']
+                other = names_seen_field[key]
                 raise ValidationError(
                     'لا يمكن أن يكون %s هو نفسه %s في الشهادة (اسم مكرر)'
                     % (record._fields[other].string, field.string)
                 )
             names_seen[key] = partner.id
-            names_seen[key + '__field'] = name
+            names_seen_field[key] = name
 
     for name, expected in (record._gender_map or {}).items():
         partner = record[name]

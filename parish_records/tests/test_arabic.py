@@ -80,7 +80,8 @@ class TestParishRecords(TransactionCase):
 
     def test_duplicate_name_across_different_contacts_blocked(self):
         vals = self._values()
-        vals['mother'] = self._partner('أب', gender='female').id  # same visible name as father
+        # same visible name/family as father but a different contact
+        vals['mother'] = self._partner('أب', gender='female', family_name='عائلة').id
         with self.assertRaises(ValidationError):
             self.env['parish.death'].create(vals)
 
@@ -95,7 +96,9 @@ class TestParishRecords(TransactionCase):
         rec = self.env['parish.death'].create(vals)
         out = rec.ar_date(rec.issue_date)
         self.assertTrue(out)
-        self.assertFalse(any(ch.isdigit() for ch in out))
+        # Arabic-Indic digits are Unicode digits, so check ASCII digits specifically.
+        self.assertFalse(any('0' <= ch <= '9' for ch in out))
+        self.assertTrue(any('\u0660' <= ch <= '\u0669' for ch in out))
 
     def test_sequences_are_readonly_and_unique(self):
         first = self.env['parish.death'].create(self._values())
