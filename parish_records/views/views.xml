@@ -21,7 +21,7 @@
     <div class="pr_header">
    <div class="pr_header_right">
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="parish" options="{'no_create': true}" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_parish"><span>رعية</span><field name="parish_text" placeholder="رعية"/><field name="city_id" options="{'no_create': true}"/></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -38,12 +38,13 @@
   <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town_city_id" options="{'no_create': true}"/><span>للاعتماد عليها عند الاقتضاء</span><field name="weekday" placeholder="يوم الأسبوع"/></div>
   <div class="pr_row pr_foot"><field name="issue_city_id" options="{'no_create': true}"/><span>في</span><field name="issue_date" options="{'numeric': true}"/></div>
   <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span><div class="pr_blank"/></div>
-  <div class="oe_chatter">
+ </sheet>
+ <div class="oe_chatter">
    <field name="message_follower_ids" widget="mail_followers"/>
    <field name="activity_ids" widget="mail_activity"/>
    <field name="message_ids" widget="mail_thread"/>
-  </div>
- </sheet></form></field></record>
+ </div>
+</form></field></record>
 <record id="freestatus_list" model="ir.ui.view"><field name="name">freestatus.list</field><field name="model">parish.freestatus</field>
 <field name="arch" type="xml"><list js_class="parish_list"><field name="issue_no"/><field name="id"/><field name="name" context="{'parish_certificate_name': True}"/><field name="father" context="{'parish_certificate_name': True}"/><field name="mother" context="{'parish_certificate_name': True}"/><field name="parish"/></list></field></record>
 <record id="freestatus_list_all" model="ir.ui.view"><field name="name">freestatus.list.all</field><field name="model">parish.freestatus</field><field name="arch" type="xml"><list js_class="parish_list"><field name="issue_no"/><field name="id"/><field name="city_id"/><field name="parish"/><field name="name" context="{'parish_certificate_name': True}"/><field name="name_ar"/><field name="father" context="{'parish_certificate_name': True}"/><field name="father_ar"/><field name="mother" context="{'parish_certificate_name': True}"/><field name="mother_ar"/><field name="church_city_id"/><field name="church"/><field name="town_city_id"/><field name="birth_city_id"/><field name="birth_date" options="{'numeric': true}"/><field name="baptism_date" options="{'numeric': true}"/><field name="priest" context="{'parish_certificate_name': True}"/><field name="priest_ar"/><field name="godfather" context="{'parish_certificate_name': True}"/><field name="godfather_ar"/><field name="godmother" context="{'parish_certificate_name': True}"/><field name="godmother_ar"/><field name="impediment"/><field name="issue_city_id"/><field name="issue_date" options="{'numeric': true}"/><field name="needs_permit"/><field name="daughter" context="{'parish_certificate_name': True}"/><field name="daughter_ar"/><field name="daughter_town_city_id"/><field name="young_man" context="{'parish_certificate_name': True}"/><field name="young_man_ar"/><field name="man_town_city_id"/></list></field></record>
@@ -53,7 +54,7 @@
     <div class="pr_header">
    <div class="pr_header_right">
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="parish" options="{'no_create': true}" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_parish"><span>رعية</span><field name="parish_text" placeholder="رعية"/><field name="city_id" options="{'no_create': true}"/></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -79,12 +80,13 @@
    <p class="pr_end">مصادقة راعي الأبرشية</p>
   </div>
   <small>(١) تنظم هذه الشهادة استناداً إلى الاستجواب الكنسي الذي يجريه كاهن الرعية خاصة الفقرات ٢٢-٢٣-٢٤<br/>(٢) أنظر الموانع المدرجة في الاستجواب الكنسي ص٣<br/>(٣) مخصص للفتاة الذاهبة إلى الكنائس الأخرى</small>
-  <div class="oe_chatter">
+ </sheet>
+ <div class="oe_chatter">
    <field name="message_follower_ids" widget="mail_followers"/>
    <field name="activity_ids" widget="mail_activity"/>
    <field name="message_ids" widget="mail_thread"/>
-  </div>
- </sheet></form></field></record>
+ </div>
+</form></field></record>
 <record id="marriage_list" model="ir.ui.view"><field name="name">marriage.list</field><field name="model">parish.marriage</field>
 <field name="arch" type="xml"><list js_class="parish_list"><field name="issue_no"/><field name="id"/><field name="name" context="{'parish_certificate_name': True}"/><field name="bride" context="{'parish_certificate_name': True}"/><field name="date" options="{'numeric': true}"/></list></field></record>
 <record id="marriage_list_all" model="ir.ui.view"><field name="name">marriage.list.all</field><field name="model">parish.marriage</field><field name="arch" type="xml"><list js_class="parish_list"><field name="issue_no"/><field name="id"/><field name="name" context="{'parish_certificate_name': True}"/><field name="name_ar"/><field name="groom_father" context="{'parish_certificate_name': True}"/><field name="groom_father_ar"/><field name="groom_mother" context="{'parish_certificate_name': True}"/><field name="groom_mother_ar"/><field name="groom_birth_city_id"/><field name="groom_birth_date" options="{'numeric': true}"/><field name="best_man" context="{'parish_certificate_name': True}"/><field name="best_man_ar"/><field name="bride" context="{'parish_certificate_name': True}"/><field name="bride_ar"/><field name="bride_father" context="{'parish_certificate_name': True}"/><field name="bride_father_ar"/><field name="bride_mother" context="{'parish_certificate_name': True}"/><field name="bride_mother_ar"/><field name="bride_birth_city_id"/><field name="bride_birth_date" options="{'numeric': true}"/><field name="bride_sect"/><field name="bridesmaid" context="{'parish_certificate_name': True}"/><field name="bridesmaid_ar"/><field name="place_city_id"/><field name="date" options="{'numeric': true}"/><field name="priest" context="{'parish_certificate_name': True}"/><field name="priest_ar"/><field name="permit_no"/><field name="permit_date" options="{'numeric': true}"/><field name="notes"/></list></field></record>
@@ -94,7 +96,7 @@
     <div class="pr_header">
    <div class="pr_header_right">
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="parish" options="{'no_create': true}" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_parish"><span>رعية</span><field name="parish_text" placeholder="رعية"/><field name="city_id" options="{'no_create': true}"/></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -118,12 +120,13 @@
   <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
   <div class="pr_sign_blank"><span>إمضاء الخوري</span><div class="pr_blank"/></div>
-  <div class="oe_chatter">
+ </sheet>
+ <div class="oe_chatter">
    <field name="message_follower_ids" widget="mail_followers"/>
    <field name="activity_ids" widget="mail_activity"/>
    <field name="message_ids" widget="mail_thread"/>
-  </div>
- </sheet></form></field></record>
+ </div>
+</form></field></record>
 <record id="death_list" model="ir.ui.view"><field name="name">death.list</field><field name="model">parish.death</field>
 <field name="arch" type="xml"><list js_class="parish_list"><field name="issue_no"/><field name="id"/><field name="name" context="{'parish_certificate_name': True}"/><field name="father" context="{'parish_certificate_name': True}"/><field name="death_date" options="{'numeric': true}"/></list></field></record>
 <record id="death_list_all" model="ir.ui.view"><field name="name">death.list.all</field><field name="model">parish.death</field><field name="arch" type="xml"><list js_class="parish_list"><field name="issue_no"/><field name="id"/><field name="name" context="{'parish_certificate_name': True}"/><field name="name_ar"/><field name="father" context="{'parish_certificate_name': True}"/><field name="father_ar"/><field name="mother" context="{'parish_certificate_name': True}"/><field name="mother_ar"/><field name="birth_city_id"/><field name="birth_date" options="{'numeric': true}"/><field name="death_city_id"/><field name="death_date" options="{'numeric': true}"/><field name="cause"/><field name="sacraments"/><field name="funeral_city_id"/><field name="funeral_date" options="{'numeric': true}"/><field name="burial_city_id"/><field name="priest" context="{'parish_certificate_name': True}"/><field name="priest_ar"/><field name="issue_date" options="{'numeric': true}"/><field name="notes"/></list></field></record>
@@ -133,7 +136,7 @@
     <div class="pr_header">
    <div class="pr_header_right">
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="parish" options="{'no_create': true}" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_parish"><span>رعية</span><field name="parish_text" placeholder="رعية"/><field name="city_id" options="{'no_create': true}"/></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -152,12 +155,13 @@
   <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
   <div class="pr_sign_blank"><span>إمضاء الخوري</span><div class="pr_blank"/></div>
-  <div class="oe_chatter">
+ </sheet>
+ <div class="oe_chatter">
    <field name="message_follower_ids" widget="mail_followers"/>
    <field name="activity_ids" widget="mail_activity"/>
    <field name="message_ids" widget="mail_thread"/>
-  </div>
- </sheet></form></field></record>
+ </div>
+</form></field></record>
 <record id="region_list" model="ir.ui.view"><field name="name">region.list</field><field name="model">parish.region</field>
 <field name="arch" type="xml"><list><field name="name"/></list></field></record>
 <record id="region_form" model="ir.ui.view"><field name="name">region.form</field><field name="model">parish.region</field>

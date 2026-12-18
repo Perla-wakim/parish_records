@@ -139,6 +139,14 @@ class TestParishRecords(TransactionCase):
         self.assertIn('الأحد', labels)
         self.assertIn('السبت', labels)
 
+    def test_parish_header_text_is_writable(self):
+        vals = self._values()
+        vals['parish_text'] = 'رعية اختبار'
+        record = self.env['parish.death'].create(vals)
+        self.assertEqual(record.parish_text, 'رعية اختبار')
+        for model in ('parish.baptism', 'parish.freestatus', 'parish.marriage', 'parish.death'):
+            self.assertIn('parish_text', self.env[model]._fields)
+
     def test_sequences_are_readonly_and_unique(self):
         first = self.env['parish.death'].create(self._values())
         second = self.env['parish.death'].create(self._values())

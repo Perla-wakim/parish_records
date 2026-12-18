@@ -49,7 +49,7 @@
                                         <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
                         <div style="text-align:right; flex:1;">
                             <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
                         </div>
                         <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
@@ -95,7 +95,7 @@
                                         <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
                         <div style="text-align:right; flex:1;">
                             <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
                         </div>
                         <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
@@ -116,7 +116,7 @@
                         <div><span class="pr_lbl">الخوري: </span><span class="pr_blank"/></div>
                         <div style="margin-top:8px;"><span class="pr_lbl">الختم: </span><span class="pr_blank"/></div>
                     </div>
-                    <div class="pr_row" style="margin-top:18px;"><span class="pr_lbl">إذن زواج من المطرانية إلى: </span><span t-esc="o.city_id.display_name if o.city_id else ''"/> <span t-esc="o.parish.display_name if o.parish else ''"/></div>
+                    <div class="pr_row" style="margin-top:18px;"><span class="pr_lbl">إذن زواج من المطرانية إلى: </span><span t-esc="o.city_id.display_name if o.city_id else ''"/> <span t-esc="o.parish_text or ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">تاريخ منح الإذن: </span><span t-esc="o.ar_date(o.issue_date) if o.needs_permit else ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">رقم الملف: </span><span t-esc="o.issue_no or ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">بشأن زواج الآنسة: </span><span t-esc="o.ar_name(o.daughter, 'daughter_ar')"/> <span class="pr_lbl" style="margin-right:12px;">من: </span><span t-esc="o.daughter_town_city_id.display_name if o.daughter_town_city_id else ''"/></div>
@@ -145,7 +145,7 @@
                                         <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
                         <div style="text-align:right; flex:1;">
                             <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
                         </div>
                         <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>
@@ -196,7 +196,7 @@
                                         <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
                         <div style="text-align:right; flex:1;">
                             <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish.display_name if o.parish else ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
+                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
                         </div>
                         <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
                     </div>

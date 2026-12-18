@@ -238,6 +238,12 @@ class ParishPeopleMixin(models.AbstractModel):
         return result
 
 
+class ParishHeaderMixin(models.AbstractModel):
+    _name = 'parish.header.mixin'
+    _description = 'Writable parish name in the document header'
+    parish_text = fields.Char('رعية')
+
+
 class ParishCityMixin(models.AbstractModel):
     _name = 'parish.city.mixin'
     _description = 'الرعية تتبع المدينة المختارة'
@@ -350,7 +356,7 @@ class ParishBaptism(models.Model):
     _name = 'parish.baptism'
     _inherit = [
         'parish.arabic.mixin', 'parish.signature.mixin',
-        'parish.people.mixin', 'parish.city.mixin',
+        'parish.people.mixin', 'parish.city.mixin', 'parish.header.mixin',
         'mail.thread', 'mail.activity.mixin',
     ]
     _description = 'شهادة ولادة وعماد'
@@ -488,7 +494,7 @@ class ParishFreeStatus(models.Model):
     _name = 'parish.freestatus'
     _inherit = [
         'parish.arabic.mixin', 'parish.signature.mixin',
-        'parish.people.mixin', 'parish.city.mixin',
+        'parish.people.mixin', 'parish.city.mixin', 'parish.header.mixin',
         'mail.thread', 'mail.activity.mixin',
     ]
     _description = 'مطلق حال'
@@ -672,7 +678,7 @@ class ParishMarriage(models.Model):
     _name = 'parish.marriage'
     _inherit = [
         'parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin',
-        'mail.thread', 'mail.activity.mixin',
+        'parish.header.mixin', 'mail.thread', 'mail.activity.mixin',
     ]
     city_id = fields.Many2one('parish.city', 'المدينة')
     parish = fields.Many2one(
@@ -839,7 +845,7 @@ class ParishDeath(models.Model):
     _name = 'parish.death'
     _inherit = [
         'parish.arabic.mixin', 'parish.signature.mixin', 'parish.people.mixin',
-        'mail.thread', 'mail.activity.mixin',
+        'parish.header.mixin', 'mail.thread', 'mail.activity.mixin',
     ]
     city_id = fields.Many2one('parish.city', 'المدينة')
     parish = fields.Many2one(
