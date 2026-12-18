@@ -147,6 +147,21 @@ class TestParishRecords(TransactionCase):
         for model in ('parish.baptism', 'parish.freestatus', 'parish.marriage', 'parish.death'):
             self.assertIn('parish_text', self.env[model]._fields)
 
+    def test_autofill_overwrites_when_contact_changes(self):
+        father1 = self._partner('الأب الأول', gender='male')
+        father2 = self._partner('الأب الثاني', gender='male')
+        child1 = self._partner('الابن الأول', gender='male')
+        child2 = self._partner('الابن الثاني', gender='male')
+        child1.father_id = father1
+        child2.father_id = father2
+        rec = self.env['parish.death'].new({})
+        rec.name = child1
+        rec._onchange_name_contact()
+        self.assertEqual(rec.father, father1)
+        rec.name = child2
+        rec._onchange_name_contact()
+        self.assertEqual(rec.father, father2)
+
     def test_sequences_are_readonly_and_unique(self):
         first = self.env['parish.death'].create(self._values())
         second = self.env['parish.death'].create(self._values())

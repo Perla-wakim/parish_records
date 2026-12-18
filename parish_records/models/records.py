@@ -26,13 +26,12 @@ def _fill_arabic(records, source):
 
 
 def _autofill_from_contact(rec, person_field, mapping):
-    """Fill empty certificate fields from known contact relations."""
+    """Keep the readonly relation fields in sync with the chosen contact."""
     person = rec[person_field]
     if not person:
         return
     for target, source in mapping.items():
-        if not rec[target] and person[source]:
-            rec[target] = person[source]
+        rec[target] = person[source]
 
 
 _AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')

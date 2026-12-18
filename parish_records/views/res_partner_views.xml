@@ -7,20 +7,17 @@
         <xpath expr="//sheet" position="inside">
             <group string="بيانات الشهادة">
                 <group>
-                    <field name="gender"/>
+                    <field name="gender" required="1"/>
                     <field name="is_deceased"/>
-                    <field name="family_name"/>
-                    <field name="arabic_name"/>
-                    <field name="register"/>
-                    <field name="register_no"/>
-                    <field name="sect"/>
+                    <field name="register" required="1"/>
+                    <field name="register_no" required="1"/>
+                    <field name="sect" required="1"/>
                 </group>
-                <group string="العائلة ومكان الولادة">
-                    <field name="father_id" context="{'default_gender': 'male'}"/>
-                    <field name="mother_id" context="{'default_gender': 'female'}"/>
-                    <field name="birth_city_id"/>
-                    <field name="birth_place" context="{'default_city_id': birth_city_id}"/>
-                    <field name="birth_date"/>
+                <group string="العائلة وتاريخ الولادة">
+                    <field name="father_id" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" context="{'default_gender': 'male'}"/>
+                    <field name="mother_id" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" context="{'default_gender': 'female'}"/>
+                    <field name="birth_city_id" required="1" options="{'no_create': true}"/>
+                    <field name="birth_date" required="1"/>
                 </group>
             </group>
         </xpath>
