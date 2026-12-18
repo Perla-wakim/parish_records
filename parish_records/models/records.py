@@ -8,11 +8,14 @@ ARABIC = re.compile(r'[\u0621-\u065F\u0660-\u0669\u0670-\u06D3\u060C\u061B\u061F
 
 
 def _person(string, gender=None):
-    """A person is always chosen from an existing contact (validation)."""
-    domain = [('is_company', '=', False)]
-    if gender:
-        domain.append(('gender', '=', gender))
-    return fields.Many2one('res.partner', string, domain=domain)
+    """A person is always chosen from an existing contact (validation).
+
+    The dropdown lists every contact; the gender is only checked on save
+    (see _validate_people and _gender_map).
+    """
+    return fields.Many2one(
+        'res.partner', string, domain=[('is_company', '=', False)],
+    )
 
 
 def _fill_arabic(records, source):
