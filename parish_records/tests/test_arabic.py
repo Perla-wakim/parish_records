@@ -105,8 +105,9 @@ class TestParishRecords(TransactionCase):
         self.assertEqual(record.name, man)
 
     def test_latin_name_suggestion_and_dropdown(self):
+        company = self.env['res.partner'].create({'name': 'Some Company', 'is_company': True})
         partner = self.env['res.partner'].create({
-            'name': 'John', 'family_name': 'Doe', 'company_name': 'Some Company',
+            'name': 'John', 'family_name': 'Doe', 'parent_id': company.id,
         })
         self.assertEqual(partner._parish_arabic_name(), 'جون دو')
         shown = partner.with_context(parish_certificate_name=True).display_name
