@@ -218,6 +218,13 @@ class ParishPeopleMixin(models.AbstractModel):
         """Numbers written with Arabic-Indic digits (printed certificates)."""
         return str(value or '').translate(_AR_DIGITS)
 
+    weekday = fields.Char('يوم الأسبوع', compute='_compute_weekday', store=True)
+
+    @api.depends('issue_date')
+    def _compute_weekday(self):
+        for rec in self:
+            rec.weekday = rec.ar_weekday(rec.issue_date) if rec.issue_date else False
+
     def ar_weekday(self, value=None, selected=None):
         """Arabic day name: the chosen one, otherwise taken from the date."""
         if selected:
@@ -403,12 +410,6 @@ class ParishBaptism(models.Model):
     @api.depends('name')
     def _compute_name_ar(self):
         _fill_arabic(self, 'name')
-
-    weekday = fields.Selection([
-        ('sunday', 'الأحد'), ('monday', 'الاثنين'), ('tuesday', 'الثلاثاء'),
-        ('wednesday', 'الأربعاء'), ('thursday', 'الخميس'),
-        ('friday', 'الجمعة'), ('saturday', 'السبت'),
-    ], string='يوم الأسبوع')
 
     baptism_name = fields.Char('بالعماد', required=True)
     father = _person('الأب وشهرته', 'male')

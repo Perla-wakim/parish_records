@@ -134,11 +134,11 @@ class TestParishRecords(TransactionCase):
             record = self.env[model].new({})
             self.assertEqual(record.issue_date, fields.Date.today())
 
-    def test_baptism_weekday_selection_is_arabic(self):
-        field = self.env['parish.baptism']._fields['weekday']
-        labels = [label for _, label in field.selection]
-        self.assertIn('الأحد', labels)
-        self.assertIn('السبت', labels)
+    def test_weekday_is_generated_from_issue_date(self):
+        rec = self.env['parish.baptism'].new({'issue_date': '2026-12-18'})
+        rec._compute_weekday()
+        self.assertEqual(rec.weekday, 'الجمعة')
+        self.assertTrue(self.env['parish.baptism']._fields['weekday'].readonly)
 
     def test_parish_header_text_is_writable(self):
         vals = self._values()

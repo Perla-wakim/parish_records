@@ -20,8 +20,7 @@
   <div class="pr_actions"><button name="%(parish_records.baptism_report)d" type="action" string="طباعة PDF" icon="fa-print" class="btn-primary"/></div>
     <div class="pr_header">
    <div class="pr_header_right">
-    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -36,8 +35,8 @@
   <div class="pr_row"><span>مكان وتاريخ الولادة</span><field name="birth_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" readonly="1" required="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>مكان وتاريخ العماد والتثبيت</span><field name="baptism_city_id" options="{'no_create': true}"/><span>بتاريخ</span><field name="baptism_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>الكاهن المعمِّد</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town_city_id" options="{'no_create': true}"/><span>للاعتماد عليها عند الاقتضاء</span><field name="weekday" placeholder="يوم الأسبوع"/></div>
-  <div class="pr_row pr_foot"><field name="issue_city_id" options="{'no_create': true}"/><span>في</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town_city_id" options="{'no_create': true}"/><span>للاعتماد عليها عند الاقتضاء</span></div>
+  <div class="pr_row pr_foot"><span>في</span><field name="weekday" readonly="1"/><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span></div>
  </sheet>
  <chatter/>
@@ -50,8 +49,7 @@
   <div class="pr_actions"><button name="%(parish_records.freestatus_report)d" type="action" string="طباعة PDF" icon="fa-print" class="btn-primary"/></div>
     <div class="pr_header">
    <div class="pr_header_right">
-    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -66,7 +64,7 @@
   <div class="pr_row"><span>العرّابة:</span><field name="godmother" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="godmother_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row pr_text"><span>لا يزال حتى تاريخه غير مرتبط(ة) بعهد خطبة أو عقد زواج ولا يمنع زواجه(ا) مانع (٢) من</span><field name="impediment"/></div>
   <p class="pr_center">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p>
-  <div class="pr_row pr_foot"><field name="issue_city_id" options="{'no_create': true}"/><span>في</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_row pr_foot"><span>في</span><field name="weekday" readonly="1"/><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span></div>
   <div class="pr_row pr_half"><span>المدينة</span><field name="city_id" options="{'no_create': true}"/><span>خادم رعية</span><field name="parish" domain="[('city_id', '=', city_id)]" context="{'default_city_id': city_id}"/></div>
   <div class="pr_row"><field name="needs_permit"/><span>(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div>
@@ -88,8 +86,7 @@
   <div class="pr_actions"><button name="%(parish_records.marriage_report)d" type="action" string="طباعة PDF" icon="fa-print" class="btn-primary"/></div>
     <div class="pr_header">
    <div class="pr_header_right">
-    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -110,7 +107,7 @@
   <div class="pr_row"><span>الكاهن المكلِّل</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>رقم الإذن</span><field name="permit_no"/></div>
   <div class="pr_row"><span>تاريخ الإذن</span><field name="permit_date" options="{'numeric': true}"/></div>
-  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
   <div class="pr_sign_blank"><span>إمضاء الخوري</span></div>
  </sheet>
@@ -124,8 +121,7 @@
   <div class="pr_actions"><button name="%(parish_records.death_report)d" type="action" string="طباعة PDF" icon="fa-print" class="btn-primary"/></div>
     <div class="pr_header">
    <div class="pr_header_right">
-    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-    <div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div>
+    <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
    <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
@@ -141,7 +137,7 @@
   <div class="pr_row"><span>مكان وتاريخ الجناز</span><field name="funeral_city_id" options="{'no_create': true}"/><span>بتاريخ</span><field name="funeral_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>مكان الدفن</span><field name="burial_city_id" options="{'no_create': true}"/></div>
   <div class="pr_row"><span>الكاهن المجنِّز</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
   <div class="pr_sign_blank"><span>إمضاء الخوري</span></div>
  </sheet>
