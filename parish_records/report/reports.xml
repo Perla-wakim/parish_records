@@ -55,7 +55,6 @@
                     </div>
 <div class="pr_title">شهادة ولادة وعماد</div>
 
-                    <div class="pr_row"><span class="pr_lbl">سجل: </span><span t-esc="o.register or ''"/> <span class="pr_lbl" style="margin-right:18px;">رقم: </span><span t-esc="o.register_no or ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">بالمناداة: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">بالعماد: </span><span t-esc="o.baptism_name or ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">الأب وشهرته: </span><span t-esc="o.ar_name(o.father, 'father_ar')"/></div>
@@ -66,6 +65,7 @@
                     <div class="pr_row"><span class="pr_lbl">وعمّد في: </span><span t-esc="o.baptism_city_id.display_name if o.baptism_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.baptism_date)"/></div>
                     <div class="pr_row"><span class="pr_lbl">من يد الأب: </span><span t-esc="o.ar_name(o.priest, 'priest_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">بلدة: </span><span t-esc="o.town_city_id.display_name if o.town_city_id else ''"/></div>
+                    <div class="pr_row"><span class="pr_lbl">يوم الأسبوع: </span><span t-esc="dict(o._fields['weekday'].selection).get(o.weekday, '')"/></div>
                     <div class="pr_row"><span class="pr_lbl">تحريراً في: </span><span t-esc="o.issue_city_id.display_name if o.issue_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.issue_date)"/></div>
                     <div class="pr_sign">
                         <div><span class="pr_lbl">الأب راعي الرعية: </span><span class="pr_blank"/></div>
@@ -162,13 +162,13 @@
                     <div class="pr_row"><span class="pr_lbl">اسم الأب: </span><span t-esc="o.ar_name(o.bride_father, 'bride_father_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">اسم الأم وشهرتها: </span><span t-esc="o.ar_name(o.bride_mother, 'bride_mother_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">محل الولادة: </span><span t-esc="o.bride_birth_city_id.display_name if o.bride_birth_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الولادة: </span><span t-esc="o.ar_date(o.bride_birth_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">المذهب: </span><span t-esc="o.bride_sect or ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">الإشبينة: </span><span t-esc="o.ar_name(o.bridesmaid, 'bridesmaid_ar')"/></div>
 
                     <div class="pr_row" style="margin-top:10px;"><span class="pr_lbl">مكان الإكليل: </span><span t-esc="o.place.display_name if o.place else ''"/></div>
                     <div class="pr_row"><span class="pr_lbl">تاريخ الإكليل: </span><span t-esc="o.ar_date(o.date)"/></div>
                     <div class="pr_row"><span class="pr_lbl">الكاهن المكلّل: </span><span t-esc="o.ar_name(o.priest, 'priest_ar')"/></div>
                     <div class="pr_row"><span class="pr_lbl">رقم إذن الزواج: </span><span t-esc="o.permit_no or ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الإذن: </span><span t-esc="o.ar_date(o.permit_date)"/></div>
+                    <div class="pr_row"><span class="pr_lbl">تاريخ التحرير: </span><span t-esc="o.ar_date(o.issue_date)"/></div>
                     <div class="pr_row"><span class="pr_lbl">ملاحظات: </span><span t-esc="o.notes or ''"/></div>
                     <div class="pr_sign">
                         <div><span class="pr_lbl">الختم والتوقيع: </span><span class="pr_blank"/></div>

@@ -363,14 +363,20 @@ class ParishBaptism(models.Model):
         'رقم الصادر', required=True, readonly=True, copy=False,
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.baptism'),
     )
-    register = fields.Char('سجل', required=True)
-    register_no = fields.Char('رقم', required=True)
+    register = fields.Char('سجل')
+    register_no = fields.Char('رقم')
     name = _person('بالمناداة')
     name_ar = fields.Char('بالمناداة (بالعربية)', compute='_compute_name_ar', store=True, readonly=False)
 
     @api.depends('name')
     def _compute_name_ar(self):
         _fill_arabic(self, 'name')
+
+    weekday = fields.Selection([
+        ('sunday', 'الأحد'), ('monday', 'الاثنين'), ('tuesday', 'الثلاثاء'),
+        ('wednesday', 'الأربعاء'), ('thursday', 'الخميس'),
+        ('friday', 'الجمعة'), ('saturday', 'السبت'),
+    ], string='يوم الأسبوع')
 
     baptism_name = fields.Char('بالعماد', required=True)
     father = _person('الأب وشهرته', 'male')
@@ -418,7 +424,7 @@ class ParishBaptism(models.Model):
     town = _location('بلدة السجل', 'town_city_id')
     issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
     issue_place = _location('حررت في', 'issue_city_id')
-    issue_date = _date('تاريخ التحرير')
+    issue_date = fields.Date('تاريخ التحرير', required=True, default=fields.Date.today)
 
     _location_map = {
         'parish': 'city_id', 'birth_place': 'birth_city_id',
@@ -434,8 +440,6 @@ class ParishBaptism(models.Model):
             'birth_city_id': 'birth_city_id',
             'birth_place': 'birth_place',
             'birth_date': 'birth_date',
-            'register': 'register',
-            'register_no': 'register_no',
         })
 
     @api.onchange('birth_city_id')
@@ -551,7 +555,7 @@ class ParishFreeStatus(models.Model):
     impediment = fields.Char('مانع من', required=True, default='لا يوجد')
     issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
     issue_place = _location('حررت في', 'issue_city_id')
-    issue_date = _date('تاريخ التحرير')
+    issue_date = fields.Date('تاريخ التحرير', required=True, default=fields.Date.today)
     needs_permit = fields.Boolean('إذن زواج لفتاة ذاهبة إلى كنيسة أخرى')
     daughter = _person('نأذن بزواج ابنتنا', 'female')
     daughter_ar = fields.Char('نأذن بزواج ابنتنا (بالعربية)', compute='_compute_daughter_ar', store=True, readonly=False)
@@ -751,7 +755,7 @@ class ParishMarriage(models.Model):
     bride_birth_city_id = fields.Many2one('parish.city', 'مدينة ولادتها')
     bride_birth_place = _location('مكان ولادتها', 'bride_birth_city_id')
     bride_birth_date = _date('تاريخ ولادتها')
-    bride_sect = fields.Char('طائفتها', required=True)
+    bride_sect = fields.Char('طائفتها')
     bridesmaid = _person('اسم الإشبينة', 'female')
     bridesmaid_ar = fields.Char('اسم الإشبينة (بالعربية)', compute='_compute_bridesmaid_ar', store=True, readonly=False)
 
@@ -762,6 +766,7 @@ class ParishMarriage(models.Model):
     place_city_id = fields.Many2one('parish.city', 'مدينة الإكليل')
     place = _location('مكان الإكليل', 'place_city_id')
     date = _date('تاريخ الإكليل')
+    issue_date = fields.Date('تاريخ التحرير', default=fields.Date.today)
     priest = _person('الكاهن المكلِّل', 'male')
     priest_ar = fields.Char('الكاهن المكلِّل (بالعربية)', compute='_compute_priest_ar', store=True, readonly=False)
 
@@ -797,7 +802,6 @@ class ParishMarriage(models.Model):
             'bride_birth_city_id': 'birth_city_id',
             'bride_birth_place': 'birth_place',
             'bride_birth_date': 'birth_date',
-            'bride_sect': 'sect',
         })
 
     @api.onchange('groom_birth_city_id')
@@ -902,7 +906,7 @@ class ParishDeath(models.Model):
     def _compute_priest_ar(self):
         _fill_arabic(self, 'priest')
 
-    issue_date = _date('تاريخ التحرير')
+    issue_date = fields.Date('تاريخ التحرير', required=True, default=fields.Date.today)
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
 
     _location_map = {

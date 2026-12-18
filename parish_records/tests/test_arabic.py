@@ -110,20 +110,34 @@ class TestParishRecords(TransactionCase):
         rec = self.env['parish.death'].create(vals)
         self.assertTrue(rec.ar_name(rec.father).startswith('مرحوم'))
 
-    def test_register_and_sect_autofill_from_contact(self):
+    def test_register_and_sect_stay_on_contacts(self):
         contact = self._partner('شخص', gender='male')
         contact.write({'register': 'سجل', 'register_no': '١٢٣', 'sect': 'كاثوليكي'})
+        self.assertEqual(contact.register, 'سجل')
+        self.assertEqual(contact.register_no, '١٢٣')
+        self.assertEqual(contact.sect, 'كاثوليكي')
         baptism = self.env['parish.baptism'].new({})
         baptism.name = contact
         baptism._onchange_name_contact()
-        self.assertEqual(baptism.register, 'سجل')
-        self.assertEqual(baptism.register_no, '١٢٣')
+        self.assertFalse(baptism.register)
+        self.assertFalse(baptism.register_no)
         bride = self._partner('عروس', gender='female')
         bride.sect = 'كاثوليكي'
         marriage = self.env['parish.marriage'].new({})
         marriage.bride = bride
         marriage._onchange_bride_contact()
-        self.assertEqual(marriage.bride_sect, 'كاثوليكي')
+        self.assertFalse(marriage.bride_sect)
+
+    def test_issue_date_defaults_to_today(self):
+        for model in ('parish.baptism', 'parish.freestatus', 'parish.marriage', 'parish.death'):
+            record = self.env[model].new({})
+            self.assertEqual(record.issue_date, fields.Date.today())
+
+    def test_baptism_weekday_selection_is_arabic(self):
+        field = self.env['parish.baptism']._fields['weekday']
+        labels = [label for _, label in field.selection]
+        self.assertIn('الأحد', labels)
+        self.assertIn('السبت', labels)
 
     def test_sequences_are_readonly_and_unique(self):
         first = self.env['parish.death'].create(self._values())
