@@ -112,15 +112,16 @@ class TestParishRecords(TransactionCase):
 
     def test_register_and_sect_stay_on_contacts(self):
         contact = self._partner('شخص', gender='male')
-        contact.write({'register': 'سجل', 'register_no': '١٢٣', 'sect': 'كاثوليكي'})
-        self.assertEqual(contact.register, 'سجل')
+        city = self._place().city_id
+        contact.write({'register_city_id': city.id, 'register_no': '١٢٣', 'sect': 'كاثوليكي'})
+        self.assertEqual(contact.register_city_id, city)
         self.assertEqual(contact.register_no, '١٢٣')
         self.assertEqual(contact.sect, 'كاثوليكي')
         baptism = self.env['parish.baptism'].new({})
         baptism.name = contact
         baptism._onchange_name_contact()
-        self.assertFalse(baptism.register)
-        self.assertFalse(baptism.register_no)
+        self.assertEqual(baptism.register_city_id, city)
+        self.assertEqual(baptism.register_no, '١٢٣')
         bride = self._partner('عروس', gender='female')
         bride.sect = 'كاثوليكي'
         marriage = self.env['parish.marriage'].new({})

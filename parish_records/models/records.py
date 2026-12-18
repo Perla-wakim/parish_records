@@ -1,7 +1,9 @@
+import base64
 import re
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import file_open
 
 # Arabic letters, digits (both kinds), spaces and common punctuation
 ARABIC = re.compile(r'[\u0621-\u065F\u0660-\u0669\u0670-\u06D3\u060C\u061B\u061F0-9\s.,:;()/\-]+')
@@ -182,7 +184,7 @@ class ParishArabicMixin(models.AbstractModel):
             for name, field in rec._fields.items():
                 if name in models.MAGIC_COLUMNS or name == 'display_name':
                     continue
-                if field.type not in ('char', 'text') or name in rec._arabic_skip_fields:
+                if not field.store or field.type not in ('char', 'text') or name in rec._arabic_skip_fields:
                     continue
                 value = rec[name]
                 if not value:
@@ -204,8 +206,33 @@ class ParishPeopleMixin(models.AbstractModel):
     _description = 'People validation'
     _gender_map = {}
 
+    _WEEKDAY_AR = {
+        'monday': 'الاثنين', 'tuesday': 'الثلاثاء', 'wednesday': 'الأربعاء',
+        'thursday': 'الخميس', 'friday': 'الجمعة', 'saturday': 'السبت', 'sunday': 'الأحد',
+    }
+
     def ar_date(self, value):
         return _ar_date(value)
+
+    def ar_digits(self, value):
+        """Numbers written with Arabic-Indic digits (printed certificates)."""
+        return str(value or '').translate(_AR_DIGITS)
+
+    def ar_weekday(self, value=None, selected=None):
+        """Arabic day name: the chosen one, otherwise taken from the date."""
+        if selected:
+            return self._WEEKDAY_AR.get(selected, '')
+        if value:
+            if isinstance(value, str):
+                value = fields.Date.from_string(value)
+            days = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+            return self._WEEKDAY_AR[days[value.weekday()]]
+        return ''
+
+    def crest_src(self):
+        """The diocese crest embedded in the PDF (no external image request)."""
+        with file_open('parish_records/static/description/crest.png', 'rb') as handle:
+            return 'data:image/png;base64,' + base64.b64encode(handle.read()).decode()
 
     def ar_name(self, partner, ar_field=None):
         """Arabic-only person name for printed certificates."""
@@ -368,7 +395,7 @@ class ParishBaptism(models.Model):
         'رقم الصادر', required=True, readonly=True, copy=False,
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.baptism'),
     )
-    register = fields.Char('سجل')
+    register_city_id = fields.Many2one('parish.city', 'سجل')
     register_no = fields.Char('رقم')
     name = _person('بالمناداة')
     name_ar = fields.Char('بالمناداة (بالعربية)', compute='_compute_name_ar', store=True, readonly=False)
@@ -445,6 +472,8 @@ class ParishBaptism(models.Model):
             'birth_city_id': 'birth_city_id',
             'birth_place': 'birth_place',
             'birth_date': 'birth_date',
+            'register_city_id': 'register_city_id',
+            'register_no': 'register_no',
         })
 
     @api.onchange('birth_city_id')

@@ -43,7 +43,7 @@ class ResPartner(models.Model):
     family_name = fields.Char('الاسم العائلي')
     arabic_name = fields.Char('الاسم بالعربية')
     is_deceased = fields.Boolean('متوفى (مرحوم)')
-    register = fields.Char('سجل')
+    register_city_id = fields.Many2one('parish.city', string='سجل')
     register_no = fields.Char('رقم')
     sect = fields.Char('الطائفة')
     father_id = fields.Many2one(

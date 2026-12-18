@@ -1,4 +1,15 @@
 <odoo>
+<record id="paperformat_parish" model="report.paperformat">
+    <field name="name">سجلات الرعية A4</field>
+    <field name="format">A4</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">10</field>
+    <field name="margin_bottom">10</field>
+    <field name="margin_left">12</field>
+    <field name="margin_right">12</field>
+    <field name="header_spacing">0</field>
+    <field name="dpi">90</field>
+</record>
 <record id="baptism_report" model="ir.actions.report">
     <field name="name">طباعة شهادة ولادة وعماد</field>
     <field name="model">parish.baptism</field>
@@ -6,6 +17,7 @@
     <field name="report_name">parish_records.baptism_doc</field>
     <field name="binding_model_id" ref="model_parish_baptism"/>
     <field name="binding_type">report</field>
+    <field name="paperformat_id" ref="paperformat_parish"/>
 </record>
 <record id="freestatus_report" model="ir.actions.report">
     <field name="name">طباعة إفادة خلو موانع زواج</field>
@@ -14,6 +26,7 @@
     <field name="report_name">parish_records.freestatus_doc</field>
     <field name="binding_model_id" ref="model_parish_freestatus"/>
     <field name="binding_type">report</field>
+    <field name="paperformat_id" ref="paperformat_parish"/>
 </record>
 <record id="marriage_report" model="ir.actions.report">
     <field name="name">طباعة شهادة زواج</field>
@@ -22,6 +35,7 @@
     <field name="report_name">parish_records.marriage_doc</field>
     <field name="binding_model_id" ref="model_parish_marriage"/>
     <field name="binding_type">report</field>
+    <field name="paperformat_id" ref="paperformat_parish"/>
 </record>
 <record id="death_report" model="ir.actions.report">
     <field name="name">طباعة شهادة وفاة</field>
@@ -30,196 +44,91 @@
     <field name="report_name">parish_records.death_doc</field>
     <field name="binding_model_id" ref="model_parish_death"/>
     <field name="binding_type">report</field>
+    <field name="paperformat_id" ref="paperformat_parish"/>
 </record>
 
-<template id="baptism_doc">
-    <t t-call="web.html_container">
-        <t t-foreach="docs" t-as="o">
-            <t t-call="web.external_layout">
-                <div class="page pr_doc" dir="rtl" style="font-family:'DejaVu Sans', Arial, sans-serif; font-size:14px; line-height:1.9;">
-                    <style>
-                        .pr_doc .pr_id {text-align:left; font-size:12px; margin-bottom:6px;}
-                        .pr_doc .pr_head {text-align:center; margin-bottom:8px;}
-                        .pr_doc .pr_title {text-align:center; font-size:22px; font-weight:700; margin:6px 0 10px;}
-                        .pr_doc .pr_row {margin:4px 0;}
-                        .pr_doc .pr_lbl {font-weight:700;}
-                        .pr_doc .pr_sign {margin-top:28px;}
-                        .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
-                    </style>
-                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
-                        <div style="text-align:right; flex:1;">
-                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
-                        </div>
-                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
-                    </div>
-<div class="pr_title">شهادة ولادة وعماد</div>
-
-                    <div class="pr_row"><span class="pr_lbl">بالمناداة: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">بالعماد: </span><span t-esc="o.baptism_name or ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الأب وشهرته: </span><span t-esc="o.ar_name(o.father, 'father_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الأم وشهرتها: </span><span t-esc="o.ar_name(o.mother, 'mother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">العرّاب: </span><span t-esc="o.ar_name(o.godfather, 'godfather_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">العرّابة: </span><span t-esc="o.ar_name(o.godmother, 'godmother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">ولد في: </span><span t-esc="o.birth_city_id.display_name if o.birth_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.birth_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">وعمّد في: </span><span t-esc="o.baptism_city_id.display_name if o.baptism_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.baptism_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">من يد الأب: </span><span t-esc="o.ar_name(o.priest, 'priest_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">بلدة: </span><span t-esc="o.town_city_id.display_name if o.town_city_id else ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">يوم الأسبوع: </span><span t-esc="dict(o._fields['weekday'].selection).get(o.weekday, '')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">تحريراً في: </span><span t-esc="o.issue_city_id.display_name if o.issue_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.issue_date)"/></div>
-                    <div class="pr_sign">
-                        <div><span class="pr_lbl">الأب راعي الرعية: </span><span class="pr_blank"/></div>
-                        <div style="margin-top:8px;"><span class="pr_lbl">الختم: </span><span class="pr_blank"/></div>
-                    </div>
-                </div>
-            </t>
-        </t>
-    </t>
-</template>
-
-<template id="freestatus_doc">
-    <t t-call="web.html_container">
-        <t t-foreach="docs" t-as="o">
-            <t t-call="web.external_layout">
-                <div class="page pr_doc" dir="rtl" style="font-family:'DejaVu Sans', Arial, sans-serif; font-size:14px; line-height:1.9;">
-                    <style>
-                        .pr_doc .pr_id {text-align:left; font-size:12px; margin-bottom:6px;}
-                        .pr_doc .pr_head {text-align:center; margin-bottom:8px;}
-                        .pr_doc .pr_title {text-align:center; font-size:22px; font-weight:700; margin:6px 0 10px;}
-                        .pr_doc .pr_row {margin:4px 0;}
-                        .pr_doc .pr_lbl {font-weight:700;}
-                        .pr_doc .pr_sign {margin-top:28px;}
-                        .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
-                        .pr_doc .pr_center {text-align:center;}
-                    </style>
-                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
-                        <div style="text-align:right; flex:1;">
-                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
-                        </div>
-                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
-                    </div>
-<div class="pr_title">إفادة خلو موانع زواج</div>
-
-                    <div class="pr_row"><span class="pr_lbl">اسمه وشهرته: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم أبيه: </span><span t-esc="o.ar_name(o.father, 'father_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم أمه وشهرتها: </span><span t-esc="o.ar_name(o.mother, 'mother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">من رعية: </span><span t-esc="o.church.display_name if o.church else ''"/> <span class="pr_lbl" style="margin-right:18px;">بلدة: </span><span t-esc="o.town_city_id.display_name if o.town_city_id else ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">المولود في: </span><span t-esc="o.birth_city_id.display_name if o.birth_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.birth_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">المعمّد بتاريخ: </span><span t-esc="o.ar_date(o.baptism_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">من يد الكاهن: </span><span t-esc="o.ar_name(o.priest, 'priest_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">عرّابه: </span><span t-esc="o.ar_name(o.godfather, 'godfather_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">عرّابته: </span><span t-esc="o.ar_name(o.godmother, 'godmother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الموانع: </span><span t-esc="o.impediment or ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">تحريراً في: </span><span t-esc="o.issue_city_id.display_name if o.issue_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">في: </span><span t-esc="o.ar_date(o.issue_date)"/></div>
-                    <div class="pr_sign">
-                        <div><span class="pr_lbl">الخوري: </span><span class="pr_blank"/></div>
-                        <div style="margin-top:8px;"><span class="pr_lbl">الختم: </span><span class="pr_blank"/></div>
-                    </div>
-                    <div class="pr_row" style="margin-top:18px;"><span class="pr_lbl">إذن زواج من المطرانية إلى: </span><span t-esc="o.city_id.display_name if o.city_id else ''"/> <span t-esc="o.parish_text or ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">تاريخ منح الإذن: </span><span t-esc="o.ar_date(o.issue_date) if o.needs_permit else ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">رقم الملف: </span><span t-esc="o.issue_no or ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">بشأن زواج الآنسة: </span><span t-esc="o.ar_name(o.daughter, 'daughter_ar')"/> <span class="pr_lbl" style="margin-right:12px;">من: </span><span t-esc="o.daughter_town_city_id.display_name if o.daughter_town_city_id else ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">إلى الشاب: </span><span t-esc="o.ar_name(o.young_man, 'young_man_ar')"/> <span class="pr_lbl" style="margin-right:12px;">من: </span><span t-esc="o.man_town_city_id.display_name if o.man_town_city_id else ''"/></div>
-                    <div class="pr_row pr_center" style="margin-top:18px;">عن راعي الأبرشية الأرثوذكسية</div>
-                </div>
-            </t>
-        </t>
-    </t>
-</template>
-
-<template id="marriage_doc">
-    <t t-call="web.html_container">
-        <t t-foreach="docs" t-as="o">
-            <t t-call="web.external_layout">
-                <div class="page pr_doc" dir="rtl" style="font-family:'DejaVu Sans', Arial, sans-serif; font-size:14px; line-height:1.9;">
-                    <style>
-                        .pr_doc .pr_id {text-align:left; font-size:12px; margin-bottom:6px;}
-                        .pr_doc .pr_head {text-align:center; margin-bottom:8px;}
-                        .pr_doc .pr_title {text-align:center; font-size:22px; font-weight:700; margin:6px 0 10px;}
-                        .pr_doc .pr_row {margin:4px 0;}
-                        .pr_doc .pr_lbl {font-weight:700;}
-                        .pr_doc .pr_sign {margin-top:28px;}
-                        .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
-                    </style>
-                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
-                        <div style="text-align:right; flex:1;">
-                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
-                        </div>
-                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
-                    </div>
-<div class="pr_title">شهادة زواج</div>
-                    <div class="pr_row" style="text-align:center; font-weight:700;">العريس</div>
-                    <div class="pr_row"><span class="pr_lbl">الاسم والشهرة: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الأب: </span><span t-esc="o.ar_name(o.groom_father, 'groom_father_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الأم وشهرتها: </span><span t-esc="o.ar_name(o.groom_mother, 'groom_mother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">محل الولادة: </span><span t-esc="o.groom_birth_city_id.display_name if o.groom_birth_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الولادة: </span><span t-esc="o.ar_date(o.groom_birth_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الإشبين: </span><span t-esc="o.ar_name(o.best_man, 'best_man_ar')"/></div>
-
-                    <div class="pr_row" style="text-align:center; font-weight:700; margin-top:10px;">العروس</div>
-                    <div class="pr_row"><span class="pr_lbl">الاسم والشهرة: </span><span t-esc="o.ar_name(o.bride, 'bride_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الأب: </span><span t-esc="o.ar_name(o.bride_father, 'bride_father_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الأم وشهرتها: </span><span t-esc="o.ar_name(o.bride_mother, 'bride_mother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">محل الولادة: </span><span t-esc="o.bride_birth_city_id.display_name if o.bride_birth_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الولادة: </span><span t-esc="o.ar_date(o.bride_birth_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الإشبينة: </span><span t-esc="o.ar_name(o.bridesmaid, 'bridesmaid_ar')"/></div>
-
-                    <div class="pr_row" style="margin-top:10px;"><span class="pr_lbl">مكان الإكليل: </span><span t-esc="o.place.display_name if o.place else ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">تاريخ الإكليل: </span><span t-esc="o.ar_date(o.date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الكاهن المكلّل: </span><span t-esc="o.ar_name(o.priest, 'priest_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">رقم إذن الزواج: </span><span t-esc="o.permit_no or ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الإذن: </span><span t-esc="o.ar_date(o.permit_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">تاريخ التحرير: </span><span t-esc="o.ar_date(o.issue_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">ملاحظات: </span><span t-esc="o.notes or ''"/></div>
-                    <div class="pr_sign">
-                        <div><span class="pr_lbl">الختم والتوقيع: </span><span class="pr_blank"/></div>
-                    </div>
-                </div>
-            </t>
-        </t>
-    </t>
-</template>
-
-<template id="death_doc">
-    <t t-call="web.html_container">
-        <t t-foreach="docs" t-as="o">
-            <t t-call="web.external_layout">
-                <div class="page pr_doc" dir="rtl" style="font-family:'DejaVu Sans', Arial, sans-serif; font-size:14px; line-height:1.9;">
-                    <style>
-                        .pr_doc .pr_id {text-align:left; font-size:12px; margin-bottom:6px;}
-                        .pr_doc .pr_head {text-align:center; margin-bottom:8px;}
-                        .pr_doc .pr_title {text-align:center; font-size:22px; font-weight:700; margin:6px 0 10px;}
-                        .pr_doc .pr_row {margin:4px 0;}
-                        .pr_doc .pr_lbl {font-weight:700;}
-                        .pr_doc .pr_sign {margin-top:28px;}
-                        .pr_doc .pr_blank {display:inline-block; min-width:180px; border-bottom:1px solid #333; height:18px; vertical-align:bottom;}
-                    </style>
-                                        <div class="pr_header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-bottom:2px solid #222; margin-bottom:12px; padding-bottom:4px;">
-                        <div style="text-align:right; flex:1;">
-                            <div style="font-weight:bold;">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
-                            <div style="margin-top:4px;">رعية <span t-esc="o.parish_text or ''"/> <span t-esc="o.city_id.display_name if o.city_id else ''"/></div>
-                        </div>
-                        <div style="text-align:left; flex:1; font-weight:bold;">رقم الصادر: <span t-esc="o.issue_no or ''"/></div>
-                    </div>
-<div class="pr_title">شهادة وفاة</div>
-                    <div class="pr_row"><span class="pr_lbl">اسم المتوفى: </span><span t-esc="o.ar_name(o.name, 'name_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الأب: </span><span t-esc="o.ar_name(o.father, 'father_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الأم وشهرتها: </span><span t-esc="o.ar_name(o.mother, 'mother_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">مكان الولادة: </span><span t-esc="o.birth_city_id.display_name if o.birth_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الولادة: </span><span t-esc="o.ar_date(o.birth_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">مكان الوفاة: </span><span t-esc="o.death_city_id.display_name if o.death_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الوفاة: </span><span t-esc="o.ar_date(o.death_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">سبب الوفاة: </span><span t-esc="o.cause or ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">الأسرار المقدسة: </span><span t-esc="o.sacraments or ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">مكان الجنازة: </span><span t-esc="o.funeral_city_id.display_name if o.funeral_city_id else ''"/> <span class="pr_lbl" style="margin-right:18px;">تاريخ الجنازة: </span><span t-esc="o.ar_date(o.funeral_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">مكان الدفن: </span><span t-esc="o.burial_city_id.display_name if o.burial_city_id else ''"/></div>
-                    <div class="pr_row"><span class="pr_lbl">اسم الكاهن: </span><span t-esc="o.ar_name(o.priest, 'priest_ar')"/></div>
-                    <div class="pr_row"><span class="pr_lbl">تاريخ إعطاء الإفادة: </span><span t-esc="o.ar_date(o.issue_date)"/></div>
-                    <div class="pr_row"><span class="pr_lbl">ملاحظات: </span><span t-esc="o.notes or ''"/></div>
-                    <div class="pr_sign">
-                        <div><span class="pr_lbl">الختم والتوقيع: </span><span class="pr_blank"/></div>
-                    </div>
-                </div>
-            </t>
-        </t>
-    </t>
-</template>
-
+<template id="baptism_doc"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout"><div class="page pr_doc" dir="rtl"><style>
+.pr_doc{font-family:'DejaVu Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:#000}
+.pr_doc .hd{display:table;width:100%;margin-bottom:4px}
+.pr_doc .hd>div{display:table-cell;vertical-align:bottom}
+.pr_doc .hd_r{width:56%}.pr_doc .hd_c{width:16%;text-align:center}.pr_doc .hd_l{width:28%}
+.pr_doc .hd_c img{width:90px}
+.pr_doc .dio{font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:6px}
+.pr_doc .ttl{text-align:center;font-size:25px;font-weight:bold;margin:16px 0 12px}
+.pr_doc .row{display:table;width:100%;margin:8px 0}
+.pr_doc .half{width:55%}
+.pr_doc .lb{display:table-cell;white-space:nowrap;padding-left:8px}
+.pr_doc .vl{display:table-cell;width:100%;border-bottom:1px dotted #000;padding:0 8px;text-align:center}
+.pr_doc .tx{margin:10px 0;line-height:2.1}
+.pr_doc .in{border-bottom:1px dotted #000;padding:0 10px}
+.pr_doc .ct{text-align:center;margin:8px 0}
+.pr_doc .ft{margin-top:10px;line-height:1.9}
+.pr_doc .sg{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sp{height:85px}
+.pr_doc .en{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sm{font-size:11px;border-top:1px solid #000;margin-top:12px;padding-top:4px}
+</style><div class="hd"><div class="hd_r"><div class="dio">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div><div class="row"><span class="lb">رعية</span><span class="vl"><t t-esc="o.city_id.name or ''"/></span></div></div><div class="hd_c"><img t-att-src="o.crest_src()" alt=""/></div><div class="hd_l"><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-esc="o.issue_no or ''"/></span></div></div></div><div class="ttl">شهادة ولادة وعماد</div><div class="row half"><span class="lb">سجل</span><span class="vl"><t t-esc="o.register_city_id.name or ''"/></span><span class="lb">رقم</span><span class="vl"><t t-esc="o.ar_digits(o.register_no)"/></span></div><div class="row"><span class="lb">اسم المعتمد: بالمناداة</span><span class="vl"><t t-esc="o.ar_name(o.name, 'name_ar')"/></span><span class="lb">بالعماد</span><span class="vl"><t t-esc="o.baptism_name or ''"/></span></div><div class="row"><span class="lb">الأب وشهرته</span><span class="vl"><t t-esc="o.ar_name(o.father, 'father_ar')"/></span></div><div class="row"><span class="lb">الأم وشهرتها</span><span class="vl"><t t-esc="o.ar_name(o.mother, 'mother_ar')"/></span></div><div class="row"><span class="lb">العرّاب</span><span class="vl"><t t-esc="o.ar_name(o.godfather, 'godfather_ar')"/></span></div><div class="row"><span class="lb">العرّابة</span><span class="vl"><t t-esc="o.ar_name(o.godmother, 'godmother_ar')"/></span></div><div class="row"><span class="lb">مكان وتاريخ الولادة</span><span class="vl"><t t-esc="o.birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.birth_date)"/></span></div><div class="row"><span class="lb">مكان وتاريخ العماد والتثبيت</span><span class="vl"><t t-esc="o.baptism_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.baptism_date)"/></span></div><div class="row"><span class="lb">الكاهن المعمِّد</span><span class="vl"><t t-esc="o.ar_name(o.priest, 'priest_ar')"/></span></div><div class="tx">أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة <span class="in"><t t-esc="o.town_city_id.name or ''"/></span> للاعتماد عليها عند الاقتضاء </div><div class="ft"><div>في <t t-esc="o.ar_weekday(o.issue_date, o.weekday)"/></div><div><t t-esc="o.issue_city_id.name or ''"/> <t t-esc="o.ar_date(o.issue_date)"/></div></div><div class="sg">التوقيع / إمضاء الخوري</div><div class="sp"/></div></t></t></t></template>
+<template id="freestatus_doc"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout"><div class="page pr_doc" dir="rtl"><style>
+.pr_doc{font-family:'DejaVu Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:#000}
+.pr_doc .hd{display:table;width:100%;margin-bottom:4px}
+.pr_doc .hd>div{display:table-cell;vertical-align:bottom}
+.pr_doc .hd_r{width:56%}.pr_doc .hd_c{width:16%;text-align:center}.pr_doc .hd_l{width:28%}
+.pr_doc .hd_c img{width:90px}
+.pr_doc .dio{font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:6px}
+.pr_doc .ttl{text-align:center;font-size:25px;font-weight:bold;margin:16px 0 12px}
+.pr_doc .row{display:table;width:100%;margin:8px 0}
+.pr_doc .half{width:55%}
+.pr_doc .lb{display:table-cell;white-space:nowrap;padding-left:8px}
+.pr_doc .vl{display:table-cell;width:100%;border-bottom:1px dotted #000;padding:0 8px;text-align:center}
+.pr_doc .tx{margin:10px 0;line-height:2.1}
+.pr_doc .in{border-bottom:1px dotted #000;padding:0 10px}
+.pr_doc .ct{text-align:center;margin:8px 0}
+.pr_doc .ft{margin-top:10px;line-height:1.9}
+.pr_doc .sg{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sp{height:85px}
+.pr_doc .en{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sm{font-size:11px;border-top:1px solid #000;margin-top:12px;padding-top:4px}
+</style><div class="hd"><div class="hd_r"><div class="dio">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div><div class="row"><span class="lb">رعية</span><span class="vl"><t t-esc="o.city_id.name or ''"/></span></div></div><div class="hd_c"><img t-att-src="o.crest_src()" alt=""/></div><div class="hd_l"><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-esc="o.issue_no or ''"/></span></div></div></div><div class="ttl">شهادة ولادة وعماد ومطلق حال (١)</div><div class="row"><span class="lb">بعد التحري والتدقيق نشهد ونثبت أن</span><span class="vl"><t t-esc="o.ar_name(o.name, 'name_ar')"/></span><span class="lb">ابن</span><span class="vl"><t t-esc="o.ar_name(o.father, 'father_ar')"/></span></div><div class="row"><span class="lb">والدته</span><span class="vl"><t t-esc="o.ar_name(o.mother, 'mother_ar')"/></span><span class="lb">من أبناء</span><span class="vl"><t t-esc="o.church_city_id.name or ''"/></span><span class="lb">كنيسة</span><span class="vl"><t t-esc="o.church.name or ''"/></span><span class="lb">بلدة</span><span class="vl"><t t-esc="o.town_city_id.name or ''"/></span></div><div class="row"><span class="lb">المولود في</span><span class="vl"><t t-esc="o.birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.birth_date)"/></span></div><div class="row"><span class="lb">المعمَّد(ة) والمثبت(ة) بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.baptism_date)"/></span></div><div class="row"><span class="lb">الكاهن المعمِّد:</span><span class="vl"><t t-esc="o.ar_name(o.priest, 'priest_ar')"/></span></div><div class="row"><span class="lb">العرّاب:</span><span class="vl"><t t-esc="o.ar_name(o.godfather, 'godfather_ar')"/></span></div><div class="row"><span class="lb">العرّابة:</span><span class="vl"><t t-esc="o.ar_name(o.godmother, 'godmother_ar')"/></span></div><div class="tx">لا يزال حتى تاريخه غير مرتبط(ة) بعهد خطبة أو عقد زواج ولا يمنع زواجه(ا) مانع (٢) من <span class="in"><t t-esc="o.impediment or ''"/></span> </div><p class="ct">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p><div class="row"><span class="vl"><t t-esc="o.issue_city_id.name or ''"/></span><span class="lb">في</span><span class="vl"><t t-esc="o.ar_date(o.issue_date)"/></span></div><div class="sg">التوقيع / إمضاء الخوري</div><div class="sp"/><div class="row half"><span class="lb">المدينة</span><span class="vl"><t t-esc="o.city_id.name or ''"/></span><span class="lb">خادم رعية</span><span class="vl"><t t-esc="o.parish.name or ''"/></span></div><div class="row"><span class="lb">(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div><div t-if="o.needs_permit"><div class="row"><span class="lb">نأذن بزواج ابنتنا</span><span class="vl"><t t-esc="o.ar_name(o.daughter, 'daughter_ar')"/></span><span class="lb">روم كاثوليك</span></div><div class="row"><span class="lb">من بلدة</span><span class="vl"><t t-esc="o.daughter_town_city_id.name or ''"/></span><span class="lb">على الشاب</span><span class="vl"><t t-esc="o.ar_name(o.young_man, 'young_man_ar')"/></span></div><div class="row"><span class="lb">من بلدة</span><span class="vl"><t t-esc="o.man_town_city_id.name or ''"/></span><span class="lb">على أن تجرى المعاملات اللازمة من قبل مرجعه الروحي المختص.</span></div><p class="en">مصادقة راعي الأبرشية</p></div><div class="sm">(١) تنظم هذه الشهادة استناداً إلى الاستجواب الكنسي الذي يجريه كاهن الرعية خاصة الفقرات ٢٢-٢٣-٢٤<br/>(٢) أنظر الموانع المدرجة في الاستجواب الكنسي ص٣<br/>(٣) مخصص للفتاة الذاهبة إلى الكنائس الأخرى</div></div></t></t></t></template>
+<template id="marriage_doc"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout"><div class="page pr_doc" dir="rtl"><style>
+.pr_doc{font-family:'DejaVu Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:#000}
+.pr_doc .hd{display:table;width:100%;margin-bottom:4px}
+.pr_doc .hd>div{display:table-cell;vertical-align:bottom}
+.pr_doc .hd_r{width:56%}.pr_doc .hd_c{width:16%;text-align:center}.pr_doc .hd_l{width:28%}
+.pr_doc .hd_c img{width:90px}
+.pr_doc .dio{font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:6px}
+.pr_doc .ttl{text-align:center;font-size:25px;font-weight:bold;margin:16px 0 12px}
+.pr_doc .row{display:table;width:100%;margin:8px 0}
+.pr_doc .half{width:55%}
+.pr_doc .lb{display:table-cell;white-space:nowrap;padding-left:8px}
+.pr_doc .vl{display:table-cell;width:100%;border-bottom:1px dotted #000;padding:0 8px;text-align:center}
+.pr_doc .tx{margin:10px 0;line-height:2.1}
+.pr_doc .in{border-bottom:1px dotted #000;padding:0 10px}
+.pr_doc .ct{text-align:center;margin:8px 0}
+.pr_doc .ft{margin-top:10px;line-height:1.9}
+.pr_doc .sg{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sp{height:85px}
+.pr_doc .en{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sm{font-size:11px;border-top:1px solid #000;margin-top:12px;padding-top:4px}
+</style><div class="hd"><div class="hd_r"><div class="dio">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div><div class="row"><span class="lb">رعية</span><span class="vl"><t t-esc="o.city_id.name or ''"/></span></div></div><div class="hd_c"><img t-att-src="o.crest_src()" alt=""/></div><div class="hd_l"><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-esc="o.issue_no or ''"/></span></div></div></div><div class="ttl">بيان إكليل</div><p class="ct">(يرسل إلى المطرانية)</p><div class="row"><span class="lb">اسم الزوج وشهرته</span><span class="vl"><t t-esc="o.ar_name(o.name, 'name_ar')"/></span></div><div class="row"><span class="lb">اسم والده</span><span class="vl"><t t-esc="o.ar_name(o.groom_father, 'groom_father_ar')"/></span></div><div class="row"><span class="lb">اسم والدته</span><span class="vl"><t t-esc="o.ar_name(o.groom_mother, 'groom_mother_ar')"/></span></div><div class="row"><span class="lb">مكان وتاريخ ولادته</span><span class="vl"><t t-esc="o.groom_birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.groom_birth_date)"/></span></div><div class="row"><span class="lb">اسم الإشبين</span><span class="vl"><t t-esc="o.ar_name(o.best_man, 'best_man_ar')"/></span></div><div class="row"><span class="lb">اسم الزوجة وشهرتها</span><span class="vl"><t t-esc="o.ar_name(o.bride, 'bride_ar')"/></span></div><div class="row"><span class="lb">اسم والدها</span><span class="vl"><t t-esc="o.ar_name(o.bride_father, 'bride_father_ar')"/></span></div><div class="row"><span class="lb">اسم والدتها</span><span class="vl"><t t-esc="o.ar_name(o.bride_mother, 'bride_mother_ar')"/></span></div><div class="row"><span class="lb">مكان وتاريخ ولادتها</span><span class="vl"><t t-esc="o.bride_birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.bride_birth_date)"/></span></div><div class="row"><span class="lb">اسم الإشبينة</span><span class="vl"><t t-esc="o.ar_name(o.bridesmaid, 'bridesmaid_ar')"/></span></div><div class="row"><span class="lb">مكان الإكليل</span><span class="vl"><t t-esc="o.place_city_id.name or ''"/></span></div><div class="row"><span class="lb">تاريخ الإكليل</span><span class="vl"><t t-esc="o.ar_date(o.date)"/></span></div><div class="row"><span class="lb">الكاهن المكلِّل</span><span class="vl"><t t-esc="o.ar_name(o.priest, 'priest_ar')"/></span></div><div class="row"><span class="lb">رقم الإذن</span><span class="vl"><t t-esc="o.ar_digits(o.permit_no)"/></span></div><div class="row"><span class="lb">تاريخ الإذن</span><span class="vl"><t t-esc="o.ar_date(o.permit_date)"/></span></div><div class="row"><span class="lb">تاريخ التحرير</span><span class="vl"><t t-esc="o.ar_date(o.issue_date)"/></span></div><div class="row"><span class="lb">ملاحظات</span><span class="vl"><t t-esc="o.notes or ''"/></span></div><div class="sg">إمضاء الخوري</div><div class="sp"/></div></t></t></t></template>
+<template id="death_doc"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout"><div class="page pr_doc" dir="rtl"><style>
+.pr_doc{font-family:'DejaVu Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:#000}
+.pr_doc .hd{display:table;width:100%;margin-bottom:4px}
+.pr_doc .hd>div{display:table-cell;vertical-align:bottom}
+.pr_doc .hd_r{width:56%}.pr_doc .hd_c{width:16%;text-align:center}.pr_doc .hd_l{width:28%}
+.pr_doc .hd_c img{width:90px}
+.pr_doc .dio{font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:6px}
+.pr_doc .ttl{text-align:center;font-size:25px;font-weight:bold;margin:16px 0 12px}
+.pr_doc .row{display:table;width:100%;margin:8px 0}
+.pr_doc .half{width:55%}
+.pr_doc .lb{display:table-cell;white-space:nowrap;padding-left:8px}
+.pr_doc .vl{display:table-cell;width:100%;border-bottom:1px dotted #000;padding:0 8px;text-align:center}
+.pr_doc .tx{margin:10px 0;line-height:2.1}
+.pr_doc .in{border-bottom:1px dotted #000;padding:0 10px}
+.pr_doc .ct{text-align:center;margin:8px 0}
+.pr_doc .ft{margin-top:10px;line-height:1.9}
+.pr_doc .sg{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sp{height:85px}
+.pr_doc .en{text-align:left;font-weight:bold;margin-top:14px}
+.pr_doc .sm{font-size:11px;border-top:1px solid #000;margin-top:12px;padding-top:4px}
+</style><div class="hd"><div class="hd_r"><div class="dio">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div><div class="row"><span class="lb">رعية</span><span class="vl"><t t-esc="o.city_id.name or ''"/></span></div></div><div class="hd_c"><img t-att-src="o.crest_src()" alt=""/></div><div class="hd_l"><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-esc="o.issue_no or ''"/></span></div></div></div><div class="ttl">بيان وفاة</div><p class="ct">(يرسل إلى المطرانية)</p><div class="row"><span class="lb">اسم المتوفى وشهرته</span><span class="vl"><t t-esc="o.ar_name(o.name, 'name_ar')"/></span></div><div class="row"><span class="lb">اسم والده</span><span class="vl"><t t-esc="o.ar_name(o.father, 'father_ar')"/></span></div><div class="row"><span class="lb">اسم أمه</span><span class="vl"><t t-esc="o.ar_name(o.mother, 'mother_ar')"/></span></div><div class="row"><span class="lb">مكان وتاريخ ميلاده</span><span class="vl"><t t-esc="o.birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.birth_date)"/></span></div><div class="row"><span class="lb">مكان وتاريخ وفاته</span><span class="vl"><t t-esc="o.death_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.death_date)"/></span></div><div class="row"><span class="lb">سبب الوفاة</span><span class="vl"><t t-esc="o.cause or ''"/></span></div><div class="row"><span class="lb">قبوله الأسرار</span><span class="vl"><t t-esc="o.sacraments or ''"/></span></div><div class="row"><span class="lb">مكان وتاريخ الجناز</span><span class="vl"><t t-esc="o.funeral_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-esc="o.ar_date(o.funeral_date)"/></span></div><div class="row"><span class="lb">مكان الدفن</span><span class="vl"><t t-esc="o.burial_city_id.name or ''"/></span></div><div class="row"><span class="lb">الكاهن المجنِّز</span><span class="vl"><t t-esc="o.ar_name(o.priest, 'priest_ar')"/></span></div><div class="row"><span class="lb">تاريخ التحرير</span><span class="vl"><t t-esc="o.ar_date(o.issue_date)"/></span></div><div class="row"><span class="lb">ملاحظات</span><span class="vl"><t t-esc="o.notes or ''"/></span></div><div class="sg">إمضاء الخوري</div><div class="sp"/></div></t></t></t></template>
 </odoo>

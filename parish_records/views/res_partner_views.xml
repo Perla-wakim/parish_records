@@ -9,7 +9,7 @@
                 <group>
                     <field name="gender" required="1"/>
                     <field name="is_deceased"/>
-                    <field name="register" required="1"/>
+                    <field name="register_city_id" required="1" options="{'no_create': true}"/>
                     <field name="register_no" required="1"/>
                     <field name="sect" required="1"/>
                 </group>
