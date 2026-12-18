@@ -41,23 +41,27 @@ class ResPartner(models.Model):
         ('female', 'أنثى'),
     ], string='الجنس')
     family_name = fields.Char('الاسم العائلي')
+    arabic_name = fields.Char('الاسم بالعربية')
 
-    def _parish_certificate_label(self):
-        """First + last name only, in Arabic, without any company suffix."""
+    def _parish_plain_name(self):
+        """First + last name only, as typed, without any company."""
+        self.ensure_one()
         name = (self.name or '').strip()
         family = (self.family_name or '').strip()
         parts = [name] if name else []
         if family and family.casefold() not in name.casefold():
             parts.append(family)
-        return _to_arabic_name(' '.join(parts))
+        return ' '.join(parts)
 
-    @api.model
-    def name_get(self):
-        result = []
-        for partner in self:
-            if not self.env.context.get('parish_certificate_name'):
-                label = partner.name or ''
-            else:
-                label = partner._parish_certificate_label()
-            result.append((partner.id, label))
-        return result
+    def _parish_arabic_name(self):
+        """The saved Arabic name if any, otherwise an automatic suggestion."""
+        self.ensure_one()
+        return (self.arabic_name or '').strip() or _to_arabic_name(self._parish_plain_name())
+
+    @api.depends('name', 'family_name')
+    @api.depends_context('parish_certificate_name')
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if self.env.context.get('parish_certificate_name'):
+            for partner in self:
+                partner.display_name = partner._parish_plain_name() or partner.display_name

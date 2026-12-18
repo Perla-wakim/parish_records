@@ -7,17 +7,17 @@
    <tr><th style="width:35%">الرعية</th><td><t t-esc="o.parish.name if o.parish else ''"/></td></tr>
   <tr><th>سجل</th><td><span t-field="o.register"/></td></tr>
   <tr><th>رقم</th><td><span t-field="o.register_no"/></td></tr>
-  <tr><th>بالمناداة</th><td><t t-esc="o.name.with_context(parish_certificate_name=True).display_name if o.name else ''"/></td></tr>
+  <tr><th>بالمناداة</th><td><t t-esc="o.name_ar or \'\'"/></td></tr>
   <tr><th>بالعماد</th><td><span t-field="o.baptism_name"/></td></tr>
-  <tr><th>الأب وشهرته</th><td><t t-esc="o.father.with_context(parish_certificate_name=True).display_name if o.father else ''"/></td></tr>
-  <tr><th>الأم وشهرتها</th><td><t t-esc="o.mother.with_context(parish_certificate_name=True).display_name if o.mother else ''"/></td></tr>
-  <tr><th>العرّاب</th><td><t t-esc="o.godfather.with_context(parish_certificate_name=True).display_name if o.godfather else ''"/></td></tr>
-  <tr><th>العرّابة</th><td><t t-esc="o.godmother.with_context(parish_certificate_name=True).display_name if o.godmother else ''"/></td></tr>
+  <tr><th>الأب وشهرته</th><td><t t-esc="o.father_ar or \'\'"/></td></tr>
+  <tr><th>الأم وشهرتها</th><td><t t-esc="o.mother_ar or \'\'"/></td></tr>
+  <tr><th>العرّاب</th><td><t t-esc="o.godfather_ar or \'\'"/></td></tr>
+  <tr><th>العرّابة</th><td><t t-esc="o.godmother_ar or \'\'"/></td></tr>
   <tr><th>مكان الولادة</th><td><t t-esc="(o.birth_city_id.name + ' / ' if o.birth_city_id else '') + (o.birth_place.name if o.birth_place else '')"/></td></tr>
   <tr><th>تاريخ الولادة</th><td><span t-field="o.birth_date"/></td></tr>
   <tr><th>مكان العماد والتثبيت</th><td><t t-esc="(o.baptism_city_id.name + ' / ' if o.baptism_city_id else '') + (o.baptism_place.name if o.baptism_place else '')"/></td></tr>
   <tr><th>تاريخ العماد والتثبيت</th><td><span t-field="o.baptism_date"/></td></tr>
-  <tr><th>الكاهن المعمِّد</th><td><t t-esc="o.priest.with_context(parish_certificate_name=True).display_name if o.priest else ''"/></td></tr>
+  <tr><th>الكاهن المعمِّد</th><td><t t-esc="o.priest_ar or \'\'"/></td></tr>
   <tr><th>بلدة السجل</th><td><t t-esc="(o.town_city_id.name + ' / ' if o.town_city_id else '') + (o.town.name if o.town else '')"/></td></tr>
   <tr><th>حررت في</th><td><t t-esc="(o.issue_city_id.name + ' / ' if o.issue_city_id else '') + (o.issue_place.name if o.issue_place else '')"/></td></tr>
   <tr><th>تاريخ التحرير</th><td><span t-field="o.issue_date"/></td></tr>
@@ -34,24 +34,24 @@
  <table class="table table-sm">
   <tr><th style="width:35%">المدينة</th><td><t t-esc="o.city_id.name if o.city_id else ''"/></td></tr>
    <tr><th style="width:35%">الرعية</th><td><t t-esc="o.parish.name if o.parish else ''"/></td></tr>
-  <tr><th>الاسم</th><td><t t-esc="o.name.with_context(parish_certificate_name=True).display_name if o.name else ''"/></td></tr>
-  <tr><th>ابن / ابنة</th><td><t t-esc="o.father.with_context(parish_certificate_name=True).display_name if o.father else ''"/></td></tr>
-  <tr><th>والدته</th><td><t t-esc="o.mother.with_context(parish_certificate_name=True).display_name if o.mother else ''"/></td></tr>
+  <tr><th>الاسم</th><td><t t-esc="o.name_ar or \'\'"/></td></tr>
+  <tr><th>ابن / ابنة</th><td><t t-esc="o.father_ar or \'\'"/></td></tr>
+  <tr><th>والدته</th><td><t t-esc="o.mother_ar or \'\'"/></td></tr>
   <tr><th>من أبناء كنيسة</th><td><t t-esc="(o.church_city_id.name + ' / ' if o.church_city_id else '') + (o.church.name if o.church else '')"/></td></tr>
   <tr><th>بلدة</th><td><t t-esc="(o.town_city_id.name + ' / ' if o.town_city_id else '') + (o.town.name if o.town else '')"/></td></tr>
   <tr><th>المولود في</th><td><t t-esc="(o.birth_city_id.name + ' / ' if o.birth_city_id else '') + (o.birth_place.name if o.birth_place else '')"/></td></tr>
   <tr><th>تاريخ الولادة</th><td><span t-field="o.birth_date"/></td></tr>
   <tr><th>تاريخ العماد والتثبيت</th><td><span t-field="o.baptism_date"/></td></tr>
-  <tr><th>الكاهن المعمِّد</th><td><t t-esc="o.priest.with_context(parish_certificate_name=True).display_name if o.priest else ''"/></td></tr>
-  <tr><th>العرّاب</th><td><t t-esc="o.godfather.with_context(parish_certificate_name=True).display_name if o.godfather else ''"/></td></tr>
-  <tr><th>العرّابة</th><td><t t-esc="o.godmother.with_context(parish_certificate_name=True).display_name if o.godmother else ''"/></td></tr>
+  <tr><th>الكاهن المعمِّد</th><td><t t-esc="o.priest_ar or \'\'"/></td></tr>
+  <tr><th>العرّاب</th><td><t t-esc="o.godfather_ar or \'\'"/></td></tr>
+  <tr><th>العرّابة</th><td><t t-esc="o.godmother_ar or \'\'"/></td></tr>
   <tr><th>مانع من</th><td><span t-field="o.impediment"/></td></tr>
   <tr><th>حررت في</th><td><t t-esc="(o.issue_city_id.name + ' / ' if o.issue_city_id else '') + (o.issue_place.name if o.issue_place else '')"/></td></tr>
   <tr><th>تاريخ التحرير</th><td><span t-field="o.issue_date"/></td></tr>
   <t t-if="o.needs_permit">
-   <tr><th>نأذن بزواج ابنتنا</th><td><t t-esc="o.daughter.with_context(parish_certificate_name=True).display_name if o.daughter else ''"/></td></tr>
+   <tr><th>نأذن بزواج ابنتنا</th><td><t t-esc="o.daughter_ar or \'\'"/></td></tr>
    <tr><th>من بلدة (الفتاة)</th><td><t t-esc="(o.daughter_town_city_id.name + ' / ' if o.daughter_town_city_id else '') + (o.daughter_town.name if o.daughter_town else '')"/></td></tr>
-   <tr><th>على الشاب</th><td><t t-esc="o.young_man.with_context(parish_certificate_name=True).display_name if o.young_man else ''"/></td></tr>
+   <tr><th>على الشاب</th><td><t t-esc="o.young_man_ar or \'\'"/></td></tr>
    <tr><th>من بلدة (الشاب)</th><td><t t-esc="(o.man_town_city_id.name + ' / ' if o.man_town_city_id else '') + (o.man_town.name if o.man_town else '')"/></td></tr>
   </t>
  </table>
@@ -66,22 +66,22 @@
  <p class="text-right"><strong>رقم الصادر: </strong><span t-field="o.issue_no"/></p>
  <h5>أبرشية صيدا ودير القمر وتوابعهما للروم الملكيين الكاثوليك</h5><h3 class="text-center">بيان إكليل</h3><p class="text-center">(يرسل إلى المطرانية)</p>
  <table class="table table-sm">
-  <tr><th style="width:35%">اسم الزوج وشهرته</th><td><t t-esc="o.name.with_context(parish_certificate_name=True).display_name if o.name else ''"/></td></tr>
-  <tr><th>اسم والده</th><td><t t-esc="o.groom_father.with_context(parish_certificate_name=True).display_name if o.groom_father else ''"/></td></tr>
-  <tr><th>اسم والدته</th><td><t t-esc="o.groom_mother.with_context(parish_certificate_name=True).display_name if o.groom_mother else ''"/></td></tr>
+  <tr><th style="width:35%">اسم الزوج وشهرته</th><td><t t-esc="o.name_ar or \'\'"/></td></tr>
+  <tr><th>اسم والده</th><td><t t-esc="o.groom_father_ar or \'\'"/></td></tr>
+  <tr><th>اسم والدته</th><td><t t-esc="o.groom_mother_ar or \'\'"/></td></tr>
   <tr><th>مكان ولادته</th><td><t t-esc="(o.groom_birth_city_id.name + ' / ' if o.groom_birth_city_id else '') + (o.groom_birth_place.name if o.groom_birth_place else '')"/></td></tr>
   <tr><th>تاريخ ولادته</th><td><span t-field="o.groom_birth_date"/></td></tr>
-  <tr><th>اسم الإشبين</th><td><t t-esc="o.best_man.with_context(parish_certificate_name=True).display_name if o.best_man else ''"/></td></tr>
-  <tr><th>اسم الزوجة وشهرتها</th><td><t t-esc="o.bride.with_context(parish_certificate_name=True).display_name if o.bride else ''"/></td></tr>
-  <tr><th>اسم والدها</th><td><t t-esc="o.bride_father.with_context(parish_certificate_name=True).display_name if o.bride_father else ''"/></td></tr>
-  <tr><th>اسم والدتها</th><td><t t-esc="o.bride_mother.with_context(parish_certificate_name=True).display_name if o.bride_mother else ''"/></td></tr>
+  <tr><th>اسم الإشبين</th><td><t t-esc="o.best_man_ar or \'\'"/></td></tr>
+  <tr><th>اسم الزوجة وشهرتها</th><td><t t-esc="o.bride_ar or \'\'"/></td></tr>
+  <tr><th>اسم والدها</th><td><t t-esc="o.bride_father_ar or \'\'"/></td></tr>
+  <tr><th>اسم والدتها</th><td><t t-esc="o.bride_mother_ar or \'\'"/></td></tr>
   <tr><th>مكان ولادتها</th><td><t t-esc="(o.bride_birth_city_id.name + ' / ' if o.bride_birth_city_id else '') + (o.bride_birth_place.name if o.bride_birth_place else '')"/></td></tr>
   <tr><th>تاريخ ولادتها</th><td><span t-field="o.bride_birth_date"/></td></tr>
   <tr><th>طائفتها</th><td><span t-field="o.bride_sect"/></td></tr>
-  <tr><th>اسم الإشبينة</th><td><t t-esc="o.bridesmaid.with_context(parish_certificate_name=True).display_name if o.bridesmaid else ''"/></td></tr>
+  <tr><th>اسم الإشبينة</th><td><t t-esc="o.bridesmaid_ar or \'\'"/></td></tr>
   <tr><th>مكان الإكليل</th><td><t t-esc="(o.place_city_id.name + ' / ' if o.place_city_id else '') + (o.place.name if o.place else '')"/></td></tr>
   <tr><th>تاريخ الإكليل</th><td><span t-field="o.date"/></td></tr>
-  <tr><th>الكاهن المكلِّل</th><td><t t-esc="o.priest.with_context(parish_certificate_name=True).display_name if o.priest else ''"/></td></tr>
+  <tr><th>الكاهن المكلِّل</th><td><t t-esc="o.priest_ar or \'\'"/></td></tr>
   <tr><th>رقم الإذن</th><td><span t-field="o.permit_no"/></td></tr>
   <tr><th>تاريخ الإذن</th><td><span t-field="o.permit_date"/></td></tr>
   <tr><th>ملاحظات</th><td><span t-field="o.notes"/></td></tr>
@@ -96,9 +96,9 @@
  <p class="text-right"><strong>رقم الصادر: </strong><span t-field="o.issue_no"/></p>
  <h5>أبرشية صيدا ودير القمر وتوابعهما للروم الملكيين الكاثوليك</h5><h3 class="text-center">بيان وفاة</h3><p class="text-center">(يرسل إلى المطرانية)</p>
  <table class="table table-sm">
-  <tr><th style="width:35%">اسم المتوفى وشهرته</th><td><t t-esc="o.name.with_context(parish_certificate_name=True).display_name if o.name else ''"/></td></tr>
-  <tr><th>اسم والده</th><td><t t-esc="o.father.with_context(parish_certificate_name=True).display_name if o.father else ''"/></td></tr>
-  <tr><th>اسم أمه</th><td><t t-esc="o.mother.with_context(parish_certificate_name=True).display_name if o.mother else ''"/></td></tr>
+  <tr><th style="width:35%">اسم المتوفى وشهرته</th><td><t t-esc="o.name_ar or \'\'"/></td></tr>
+  <tr><th>اسم والده</th><td><t t-esc="o.father_ar or \'\'"/></td></tr>
+  <tr><th>اسم أمه</th><td><t t-esc="o.mother_ar or \'\'"/></td></tr>
   <tr><th>مكان ميلاده</th><td><t t-esc="(o.birth_city_id.name + ' / ' if o.birth_city_id else '') + (o.birth_place.name if o.birth_place else '')"/></td></tr>
   <tr><th>تاريخ ميلاده</th><td><span t-field="o.birth_date"/></td></tr>
   <tr><th>مكان وفاته</th><td><t t-esc="(o.death_city_id.name + ' / ' if o.death_city_id else '') + (o.death_place.name if o.death_place else '')"/></td></tr>
@@ -108,7 +108,7 @@
   <tr><th>مكان الجناز</th><td><t t-esc="(o.funeral_city_id.name + ' / ' if o.funeral_city_id else '') + (o.funeral_place.name if o.funeral_place else '')"/></td></tr>
   <tr><th>تاريخ الجناز</th><td><span t-field="o.funeral_date"/></td></tr>
   <tr><th>مكان الدفن</th><td><t t-esc="(o.burial_city_id.name + ' / ' if o.burial_city_id else '') + (o.burial_place.name if o.burial_place else '')"/></td></tr>
-  <tr><th>الكاهن المجنِّز</th><td><t t-esc="o.priest.with_context(parish_certificate_name=True).display_name if o.priest else ''"/></td></tr>
+  <tr><th>الكاهن المجنِّز</th><td><t t-esc="o.priest_ar or \'\'"/></td></tr>
   <tr><th>تاريخ التحرير</th><td><span t-field="o.issue_date"/></td></tr>
   <tr><th>ملاحظات</th><td><span t-field="o.notes"/></td></tr>
  </table>

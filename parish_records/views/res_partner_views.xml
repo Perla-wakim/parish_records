@@ -8,6 +8,7 @@
             <group string="بيانات الشهادات">
                 <field name="gender"/>
                 <field name="family_name"/>
+                <field name="arabic_name"/>
             </group>
         </xpath>
     </field>

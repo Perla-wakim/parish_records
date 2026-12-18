@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="parish_records.ListView.Buttons" t-inherit="web.ListView.Buttons" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o_list_button_discard')]" position="after">
+            <button t-if="!this.editedRecord" type="button" class="btn btn-secondary o_parish_toggle_all" t-on-click="this.toggleAllFields">
+                <t t-if="this.showingAll">القائمة المختصرة</t>
+                <t t-else="">كل الحقول</t>
+            </button>
+        </xpath>
+    </t>
+</templates>

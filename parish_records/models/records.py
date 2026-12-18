@@ -15,6 +15,13 @@ def _person(string, gender=None):
     return fields.Many2one('res.partner', string, domain=domain)
 
 
+def _fill_arabic(records, source):
+    """Suggest the Arabic spelling of the chosen contact (still editable)."""
+    for rec in records:
+        partner = rec[source]
+        rec[source + '_ar'] = partner._parish_arabic_name() if partner else False
+
+
 def _place(string):
     """A place is always chosen from the editable Places list."""
     return fields.Many2one('parish.place', string)
@@ -290,11 +297,41 @@ class ParishBaptism(models.Model):
     register = fields.Char('سجل', required=True)
     register_no = fields.Char('رقم', required=True)
     name = _person('بالمناداة')
+    name_ar = fields.Char('بالمناداة (بالعربية)', compute='_compute_name_ar', store=True, readonly=False)
+
+    @api.depends('name')
+    def _compute_name_ar(self):
+        _fill_arabic(self, 'name')
+
     baptism_name = fields.Char('بالعماد', required=True)
     father = _person('الأب وشهرته', 'male')
+    father_ar = fields.Char('الأب وشهرته (بالعربية)', compute='_compute_father_ar', store=True, readonly=False)
+
+    @api.depends('father')
+    def _compute_father_ar(self):
+        _fill_arabic(self, 'father')
+
     mother = _person('الأم وشهرتها', 'female')
+    mother_ar = fields.Char('الأم وشهرتها (بالعربية)', compute='_compute_mother_ar', store=True, readonly=False)
+
+    @api.depends('mother')
+    def _compute_mother_ar(self):
+        _fill_arabic(self, 'mother')
+
     godfather = _person('العرّاب', 'male')
+    godfather_ar = fields.Char('العرّاب (بالعربية)', compute='_compute_godfather_ar', store=True, readonly=False)
+
+    @api.depends('godfather')
+    def _compute_godfather_ar(self):
+        _fill_arabic(self, 'godfather')
+
     godmother = _person('العرّابة', 'female')
+    godmother_ar = fields.Char('العرّابة (بالعربية)', compute='_compute_godmother_ar', store=True, readonly=False)
+
+    @api.depends('godmother')
+    def _compute_godmother_ar(self):
+        _fill_arabic(self, 'godmother')
+
     birth_city_id = fields.Many2one('parish.city', 'مدينة الولادة')
     birth_place = _location('مكان الولادة', 'birth_city_id')
     birth_date = _date('تاريخ الولادة')
@@ -302,6 +339,12 @@ class ParishBaptism(models.Model):
     baptism_place = _location('مكان العماد والتثبيت', 'baptism_city_id')
     baptism_date = _date('تاريخ العماد والتثبيت')
     priest = _person('الكاهن المعمِّد', 'male')
+    priest_ar = fields.Char('الكاهن المعمِّد (بالعربية)', compute='_compute_priest_ar', store=True, readonly=False)
+
+    @api.depends('priest')
+    def _compute_priest_ar(self):
+        _fill_arabic(self, 'priest')
+
     town_city_id = fields.Many2one('parish.city', 'مدينة السجل')
     town = _location('بلدة السجل', 'town_city_id')
     issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
@@ -374,8 +417,26 @@ class ParishFreeStatus(models.Model):
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.freestatus'),
     )
     name = _person('الاسم')
+    name_ar = fields.Char('الاسم (بالعربية)', compute='_compute_name_ar', store=True, readonly=False)
+
+    @api.depends('name')
+    def _compute_name_ar(self):
+        _fill_arabic(self, 'name')
+
     father = _person('ابن / ابنة', 'male')
+    father_ar = fields.Char('ابن / ابنة (بالعربية)', compute='_compute_father_ar', store=True, readonly=False)
+
+    @api.depends('father')
+    def _compute_father_ar(self):
+        _fill_arabic(self, 'father')
+
     mother = _person('والدته', 'female')
+    mother_ar = fields.Char('والدته (بالعربية)', compute='_compute_mother_ar', store=True, readonly=False)
+
+    @api.depends('mother')
+    def _compute_mother_ar(self):
+        _fill_arabic(self, 'mother')
+
     church_city_id = fields.Many2one('parish.city', 'مدينة الكنيسة')
     church = _location('من أبناء كنيسة', 'church_city_id')
     town_city_id = fields.Many2one('parish.city', 'مدينة البلدة')
@@ -385,17 +446,47 @@ class ParishFreeStatus(models.Model):
     birth_date = _date('تاريخ الولادة')
     baptism_date = _date('تاريخ العماد والتثبيت')
     priest = _person('الكاهن المعمِّد', 'male')
+    priest_ar = fields.Char('الكاهن المعمِّد (بالعربية)', compute='_compute_priest_ar', store=True, readonly=False)
+
+    @api.depends('priest')
+    def _compute_priest_ar(self):
+        _fill_arabic(self, 'priest')
+
     godfather = _person('العرّاب', 'male')
+    godfather_ar = fields.Char('العرّاب (بالعربية)', compute='_compute_godfather_ar', store=True, readonly=False)
+
+    @api.depends('godfather')
+    def _compute_godfather_ar(self):
+        _fill_arabic(self, 'godfather')
+
     godmother = _person('العرّابة', 'female')
+    godmother_ar = fields.Char('العرّابة (بالعربية)', compute='_compute_godmother_ar', store=True, readonly=False)
+
+    @api.depends('godmother')
+    def _compute_godmother_ar(self):
+        _fill_arabic(self, 'godmother')
+
     impediment = fields.Char('مانع من', required=True, default='لا يوجد')
     issue_city_id = fields.Many2one('parish.city', 'مدينة التحرير')
     issue_place = _location('حررت في', 'issue_city_id')
     issue_date = _date('تاريخ التحرير')
     needs_permit = fields.Boolean('إذن زواج لفتاة ذاهبة إلى كنيسة أخرى')
     daughter = _person('نأذن بزواج ابنتنا', 'female')
+    daughter_ar = fields.Char('نأذن بزواج ابنتنا (بالعربية)', compute='_compute_daughter_ar', store=True, readonly=False)
+
+    @api.depends('daughter')
+    def _compute_daughter_ar(self):
+        _fill_arabic(self, 'daughter')
+
     daughter_town_city_id = fields.Many2one('parish.city', 'مدينة الفتاة')
     daughter_town = _location('من بلدة (الفتاة)', 'daughter_town_city_id')
     young_man = _person('على الشاب', 'male')
+    young_man_ar = fields.Char('على الشاب (بالعربية)', compute='_compute_young_man_ar', store=True, readonly=False)
+
+    @api.depends('young_man')
+    def _compute_young_man_ar(self):
+        _fill_arabic(self, 'young_man')
+
     man_town_city_id = fields.Many2one('parish.city', 'مدينة الشاب')
     man_town = _location('من بلدة (الشاب)', 'man_town_city_id')
 
@@ -455,11 +546,11 @@ class ParishFreeStatus(models.Model):
     def _onchange_man_town(self):
         _fill_city_from_place(self, 'man_town', 'man_town_city_id')
 
-    @api.constrains('needs_permit', 'daughter', 'daughter_town', 'young_man', 'man_town')
+    @api.constrains('needs_permit', 'daughter', 'daughter_town_city_id', 'young_man', 'man_town_city_id')
     def _check_permit(self):
         for rec in self:
             if rec.needs_permit and not all(
-                (rec[n] for n in ['daughter', 'daughter_town', 'young_man', 'man_town'])
+                (rec[n] for n in ['daughter', 'daughter_town_city_id', 'young_man', 'man_town_city_id'])
             ):
                 raise ValidationError('يجب تعبئة جميع حقول إذن الزواج.')
 
@@ -488,24 +579,78 @@ class ParishMarriage(models.Model):
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.marriage'),
     )
     name = _person('اسم الزوج وشهرته', 'male')
+    name_ar = fields.Char('اسم الزوج وشهرته (بالعربية)', compute='_compute_name_ar', store=True, readonly=False)
+
+    @api.depends('name')
+    def _compute_name_ar(self):
+        _fill_arabic(self, 'name')
+
     groom_father = _person('اسم والده', 'male')
+    groom_father_ar = fields.Char('اسم والده (بالعربية)', compute='_compute_groom_father_ar', store=True, readonly=False)
+
+    @api.depends('groom_father')
+    def _compute_groom_father_ar(self):
+        _fill_arabic(self, 'groom_father')
+
     groom_mother = _person('اسم والدته', 'female')
+    groom_mother_ar = fields.Char('اسم والدته (بالعربية)', compute='_compute_groom_mother_ar', store=True, readonly=False)
+
+    @api.depends('groom_mother')
+    def _compute_groom_mother_ar(self):
+        _fill_arabic(self, 'groom_mother')
+
     groom_birth_city_id = fields.Many2one('parish.city', 'مدينة ولادته')
     groom_birth_place = _location('مكان ولادته', 'groom_birth_city_id')
     groom_birth_date = _date('تاريخ ولادته')
     best_man = _person('اسم الإشبين', 'male')
+    best_man_ar = fields.Char('اسم الإشبين (بالعربية)', compute='_compute_best_man_ar', store=True, readonly=False)
+
+    @api.depends('best_man')
+    def _compute_best_man_ar(self):
+        _fill_arabic(self, 'best_man')
+
     bride = _person('اسم الزوجة وشهرتها', 'female')
+    bride_ar = fields.Char('اسم الزوجة وشهرتها (بالعربية)', compute='_compute_bride_ar', store=True, readonly=False)
+
+    @api.depends('bride')
+    def _compute_bride_ar(self):
+        _fill_arabic(self, 'bride')
+
     bride_father = _person('اسم والدها', 'male')
+    bride_father_ar = fields.Char('اسم والدها (بالعربية)', compute='_compute_bride_father_ar', store=True, readonly=False)
+
+    @api.depends('bride_father')
+    def _compute_bride_father_ar(self):
+        _fill_arabic(self, 'bride_father')
+
     bride_mother = _person('اسم والدتها', 'female')
+    bride_mother_ar = fields.Char('اسم والدتها (بالعربية)', compute='_compute_bride_mother_ar', store=True, readonly=False)
+
+    @api.depends('bride_mother')
+    def _compute_bride_mother_ar(self):
+        _fill_arabic(self, 'bride_mother')
+
     bride_birth_city_id = fields.Many2one('parish.city', 'مدينة ولادتها')
     bride_birth_place = _location('مكان ولادتها', 'bride_birth_city_id')
     bride_birth_date = _date('تاريخ ولادتها')
     bride_sect = fields.Char('طائفتها', required=True)
     bridesmaid = _person('اسم الإشبينة', 'female')
+    bridesmaid_ar = fields.Char('اسم الإشبينة (بالعربية)', compute='_compute_bridesmaid_ar', store=True, readonly=False)
+
+    @api.depends('bridesmaid')
+    def _compute_bridesmaid_ar(self):
+        _fill_arabic(self, 'bridesmaid')
+
     place_city_id = fields.Many2one('parish.city', 'مدينة الإكليل')
     place = _location('مكان الإكليل', 'place_city_id')
     date = _date('تاريخ الإكليل')
     priest = _person('الكاهن المكلِّل', 'male')
+    priest_ar = fields.Char('الكاهن المكلِّل (بالعربية)', compute='_compute_priest_ar', store=True, readonly=False)
+
+    @api.depends('priest')
+    def _compute_priest_ar(self):
+        _fill_arabic(self, 'priest')
+
     permit_no = fields.Char('رقم الإذن', required=True)
     permit_date = _date('تاريخ الإذن')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
@@ -560,8 +705,26 @@ class ParishDeath(models.Model):
         default=lambda self: self.env['ir.sequence'].sudo().next_by_code('parish.death'),
     )
     name = _person('اسم المتوفى وشهرته')
+    name_ar = fields.Char('اسم المتوفى وشهرته (بالعربية)', compute='_compute_name_ar', store=True, readonly=False)
+
+    @api.depends('name')
+    def _compute_name_ar(self):
+        _fill_arabic(self, 'name')
+
     father = _person('اسم والده', 'male')
+    father_ar = fields.Char('اسم والده (بالعربية)', compute='_compute_father_ar', store=True, readonly=False)
+
+    @api.depends('father')
+    def _compute_father_ar(self):
+        _fill_arabic(self, 'father')
+
     mother = _person('اسم أمه', 'female')
+    mother_ar = fields.Char('اسم أمه (بالعربية)', compute='_compute_mother_ar', store=True, readonly=False)
+
+    @api.depends('mother')
+    def _compute_mother_ar(self):
+        _fill_arabic(self, 'mother')
+
     birth_city_id = fields.Many2one('parish.city', 'مدينة ميلاده')
     birth_place = _location('مكان ميلاده', 'birth_city_id')
     birth_date = _date('تاريخ ميلاده')
@@ -576,6 +739,12 @@ class ParishDeath(models.Model):
     burial_city_id = fields.Many2one('parish.city', 'مدينة الدفن')
     burial_place = _location('مكان الدفن', 'burial_city_id')
     priest = _person('الكاهن المجنِّز', 'male')
+    priest_ar = fields.Char('الكاهن المجنِّز (بالعربية)', compute='_compute_priest_ar', store=True, readonly=False)
+
+    @api.depends('priest')
+    def _compute_priest_ar(self):
+        _fill_arabic(self, 'priest')
+
     issue_date = _date('تاريخ التحرير')
     notes = fields.Text('ملاحظات', required=True, default='لا يوجد')
 

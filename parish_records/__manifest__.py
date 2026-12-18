@@ -1,6 +1,6 @@
 {
     'name': 'سجلات الرعية',
-    'version': '20.0.3.6.0',
+    'version': '20.0.3.7.0',
     'author': 'Perla Wakim',
     'license': 'LGPL-3',
     'depends': ['base', 'web', 'contacts'],
@@ -16,6 +16,8 @@
     'assets': {
         'web.assets_backend': [
             'parish_records/static/src/scss/parish.scss',
+            'parish_records/static/src/js/parish_list.js',
+            'parish_records/static/src/xml/parish_list.xml',
         ],
     },
     'application': True,

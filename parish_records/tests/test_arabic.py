@@ -104,15 +104,24 @@ class TestParishRecords(TransactionCase):
         record = self.env['parish.death'].create(vals)
         self.assertEqual(record.name, man)
 
-    def test_latin_name_is_transliterated(self):
+    def test_latin_name_suggestion_and_dropdown(self):
         partner = self.env['res.partner'].create({
-            'name': 'John',
-            'family_name': 'Doe',
+            'name': 'John', 'family_name': 'Doe', 'company_name': 'Some Company',
         })
-        label = dict(partner.with_context(
-            parish_certificate_name=True
-        ).name_get())[partner.id]
-        self.assertEqual(label, 'جون دو')
+        self.assertEqual(partner._parish_arabic_name(), 'جون دو')
+        shown = partner.with_context(parish_certificate_name=True).display_name
+        self.assertEqual(shown, 'John Doe')
+        partner.arabic_name = 'جون دو'
+        self.assertEqual(partner._parish_arabic_name(), 'جون دو')
+
+    def test_arabic_name_field_is_filled_and_editable(self):
+        vals = self._values()
+        record = self.env['parish.death'].create(vals)
+        self.assertTrue(record.father_ar)
+        record.write({'father_ar': 'اسم آخر'})
+        self.assertEqual(record.father_ar, 'اسم آخر')
+        with self.assertRaises(ValidationError):
+            record.write({'father_ar': 'John'})
 
     def test_place_city_must_match(self):
         vals = self._values()
