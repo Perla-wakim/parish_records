@@ -14,18 +14,17 @@ class TestParishRecords(TransactionCase):
             vals['family_name'] = family_name
         return self.env['res.partner'].create(vals)
 
-    def _place(self):
-        """A church/parish is the location used on certificates now."""
+    def _city(self):
+        """A city from the city list (the only location list left)."""
         region = self.env['parish.region'].create({'name': 'منطقة اختبار'})
-        city = self.env['parish.city'].create({'name': 'مدينة اختبار', 'region_id': region.id})
-        return self.env['parish.parish'].create({'name': 'رعية اختبار', 'city_id': city.id})
+        return self.env['parish.city'].create({'name': 'مدينة اختبار', 'region_id': region.id})
 
     def _values(self):
         deceased = self._partner('متوفى', gender='female')
         father = self._partner('أب', gender='male', family_name='عائلة')
         mother = self._partner('أم', gender='female')
         priest = self._partner('كاهن', gender='male')
-        place = self._place()
+        city = self._city()
         today = fields.Date.today()
         day = lambda n: fields.Date.to_string(today - timedelta(days=n))
         return {
@@ -33,17 +32,13 @@ class TestParishRecords(TransactionCase):
             'father': father.id,
             'mother': mother.id,
             'priest': priest.id,
-            'birth_city_id': place.city_id.id,
-            'birth_place': place.id,
+            'birth_city_id': city.id,
             'birth_date': day(20),
-            'death_city_id': place.city_id.id,
-            'death_place': place.id,
+            'death_city_id': city.id,
             'death_date': day(10),
-            'funeral_city_id': place.city_id.id,
-            'funeral_place': place.id,
+            'funeral_city_id': city.id,
             'funeral_date': day(9),
-            'burial_city_id': place.city_id.id,
-            'burial_place': place.id,
+            'burial_city_id': city.id,
             'cause': 'نص',
             'sacraments': 'نص',
             'notes': 'نص',
@@ -62,21 +57,19 @@ class TestParishRecords(TransactionCase):
     def test_contact_autofill_relations(self):
         father = self._partner('الأب', gender='male')
         mother = self._partner('الأم', gender='female')
-        place = self._place()
+        city = self._city()
         child = self._partner('الابن', gender='male')
         child.write({
             'father_id': father.id,
             'mother_id': mother.id,
-            'birth_city_id': place.city_id.id,
-            'birth_place': place.id,
+            'birth_city_id': city.id,
             'birth_date': fields.Date.today() - timedelta(days=20),
         })
         rec = self.env['parish.death'].new({'name': child.id})
         rec._onchange_name_contact()
         self.assertEqual(rec.father, father)
         self.assertEqual(rec.mother, mother)
-        self.assertEqual(rec.birth_city_id, place.city_id)
-        self.assertEqual(rec.birth_place, place)
+        self.assertEqual(rec.birth_city_id, city)
 
     def test_duplicate_name_across_different_contacts_blocked(self):
         vals = self._values()
@@ -112,7 +105,7 @@ class TestParishRecords(TransactionCase):
 
     def test_register_and_sect_stay_on_contacts(self):
         contact = self._partner('شخص', gender='male')
-        city = self._place().city_id
+        city = self._city()
         contact.write({'register_city_id': city.id, 'register_no': '١٢٣', 'sect': 'كاثوليكي'})
         self.assertEqual(contact.register_city_id, city)
         self.assertEqual(contact.register_no, '١٢٣')
@@ -228,34 +221,53 @@ class TestParishRecords(TransactionCase):
         with self.assertRaises(ValidationError):
             record.write({'father_ar': 'John'})
 
-    def test_place_city_must_match(self):
-        vals = self._values()
-        other_region = self.env['parish.region'].create({'name': 'منطقة رابعة'})
-        other_city = self.env['parish.city'].create({
-            'name': 'مدينة رابعة', 'region_id': other_region.id,
+    def test_church_list_is_removed(self):
+        self.assertNotIn('parish.parish', self.env)
+        self.assertNotIn('parish.place', self.env)
+        for model in ('parish.baptism', 'parish.freestatus', 'parish.marriage', 'parish.death', 'res.partner'):
+            for name, field in self.env[model]._fields.items():
+                self.assertNotEqual(
+                    getattr(field, 'comodel_name', None), 'parish.parish', '%s.%s' % (model, name))
+        menu = self.env['ir.ui.menu'].sudo().search([('name', '=', 'الكنائس')])
+        self.assertFalse(menu)
+
+    def test_church_is_typed_and_cities_are_kept(self):
+        city = self._city()
+        today = fields.Date.today()
+        record = self.env['parish.freestatus'].create({
+            'city_id': city.id,
+            'birth_date': fields.Date.to_string(today - timedelta(days=30)),
+            'baptism_date': fields.Date.to_string(today - timedelta(days=20)),
         })
-        vals['death_city_id'] = other_city.id
+        model_fields = self.env['parish.freestatus']._fields
+        self.assertEqual(model_fields['church_text'].type, 'char')
+        self.assertEqual(model_fields['parish_servant'].type, 'char')
+        record.write({'church_text': 'كنيسة مار الياس', 'parish_servant': 'الخور جورج'})
+        self.assertEqual(record.church_text, 'كنيسة مار الياس')
+        self.assertEqual(record.parish_servant, 'الخور جورج')
         with self.assertRaises(ValidationError):
-            self.env['parish.death'].create(vals)
+            record.write({'church_text': 'St. George'})
+        for model in ('parish.baptism', 'parish.freestatus', 'parish.marriage', 'parish.death'):
+            model_fields = self.env[model]._fields
+            self.assertEqual(model_fields['parish_text'].type, 'char')
+            self.assertEqual(model_fields['city_id'].comodel_name, 'parish.city')
 
-    def test_church_fills_its_city(self):
-        place = self._place()
-        record = self.env['parish.death'].new({})
-        record.birth_place = place
-        record._onchange_birth_place()
-        self.assertEqual(record.birth_city_id, place.city_id)
-
-    def test_place_hierarchy(self):
-        region = self.env['parish.region'].create({'name': 'منطقة أخرى'})
-        city = self.env['parish.city'].create({'name': 'مدينة أخرى', 'region_id': region.id})
-        parish = self.env['parish.parish'].create({'name': 'رعية أخرى', 'city_id': city.id})
-        other_region = self.env['parish.region'].create({'name': 'منطقة ثالثة'})
-        with self.assertRaises(ValidationError):
-            self.env['parish.place'].create({
-                'region_id': other_region.id,
-                'city_id': city.id,
-                'parish_id': parish.id,
-            })
+    def test_certificate_saves_with_city_only(self):
+        # A paper no longer needs a church from a list: the city is enough.
+        city = self._city()
+        child = self._partner('الابن', gender='male')
+        today = fields.Date.today()
+        record = self.env['parish.baptism'].create({
+            'name': child.id,
+            'baptism_name': 'بالعماد',
+            'city_id': city.id,
+            'birth_date': fields.Date.to_string(today - timedelta(days=30)),
+            'baptism_date': fields.Date.to_string(today - timedelta(days=20)),
+        })
+        self.assertEqual(record.city_id, city)
+        self.assertFalse(record.parish_text)
+        record.write({'parish_text': 'رعية مار الياس'})
+        self.assertEqual(record.parish_text, 'رعية مار الياس')
 
     def test_user_access(self):
         group = self.env.ref('parish_records.group_user')

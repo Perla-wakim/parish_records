@@ -77,10 +77,4 @@
   <record id="city_marjeyoun" model="parish.city"><field name="name">مرجعيون</field><field name="region_id" ref="region_nabatieh"/></record>
   <record id="city_hasbaya" model="parish.city"><field name="name">حاصبيا</field><field name="region_id" ref="region_nabatieh"/></record>
 
-  <!-- كنائس/رعايا تجريبية جاهزة -->
-  <record id="parish_st_joseph" model="parish.parish"><field name="name">رعية مار يوسف</field><field name="city_id" ref="city_jounieh"/></record>
-  <record id="parish_st_george" model="parish.parish"><field name="name">رعية مار جرجس</field><field name="city_id" ref="city_zouk"/></record>
-  <record id="parish_our_lady" model="parish.parish"><field name="name">رعية السيدة العذراء</field><field name="city_id" ref="city_harissa"/></record>
-  <record id="parish_st_john" model="parish.parish"><field name="name">رعية مار يوحنا</field><field name="city_id" ref="city_kleiat"/></record>
-
 </odoo>
