@@ -1,49 +1,53 @@
 /*rtl:begin:ignore*/
 .o_form_view.pr_paper {
-    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; }
+    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: #f2f2f2; }
     .o_form_sheet {
         direction: rtl; text-align: right;
-        width: 100%; max-width: 100% !important; min-height: 100%;
-        margin: 0; padding: 24px 5%;
-        background: #fff; color: #222; font-size: 20px;
+        width: 100%; max-width: 900px !important; min-height: 100%;
+        margin: 0 auto; padding: 36px 6%;
+        background: #fff; color: #111; font-size: 19px; line-height: 1.5;
+        box-shadow: 0 0 6px rgba(0, 0, 0, .15);
     }
     .pr_actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+
+    /* Header: diocese text + parish on the right, crest in the middle, number on the left */
     .pr_header {
         display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
-        border-bottom: 2px solid #222; margin-bottom: 12px; padding-bottom: 4px;
+        margin-bottom: 8px; padding-bottom: 4px;
         img { width: 100px; }
     }
     .pr_header_right { text-align: right; flex: 1; font-weight: bold; }
-    .pr_header_left { text-align: left; flex: 1; font-weight: bold; }
-    .pr_parish { display: flex; align-items: center; gap: 8px; justify-content: flex-start; margin-top: 0;
-        > .o_field_widget { width: auto; min-width: 120px; }
-        > .pr_parish_text { min-width: 180px; }
+    .pr_header_left { text-align: left; flex: 1; font-weight: bold; display: flex; align-items: flex-end; gap: 8px; }
+    .pr_diocese { text-align: right; font-weight: bold; border-bottom: 1px solid #111; padding-bottom: 4px; }
+    .pr_parish { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; font-weight: normal;
+        > .o_field_widget { width: auto; min-width: 120px; flex: 1; }
+        > .pr_parish_text { min-width: 180px; flex: 1; }
     }
-    .pr_diocese { text-align: right; font-weight: bold; }
-    h2 { text-align: center; color: #222; font-size: 34px; font-weight: bold; margin: 12px 0; }
-    .pr_row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px;
+    h2 { text-align: center; color: #111; font-size: 32px; font-weight: bold; margin: 26px 0 22px; }
+
+    /* Rows: label, then a thin line carrying the value, like the printed paper */
+    .pr_row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 14px;
         > span, > b { white-space: nowrap; }
         > .o_field_widget:not(.o_field_boolean) { flex: 1; width: auto; min-width: 0; margin: 0;
-            border-bottom: 1px dotted #555; }
+            border-bottom: 1px solid #777; }
     }
-    .pr_text { flex-wrap: wrap;
+    .pr_text { flex-wrap: wrap; line-height: 2.2;
         > span { white-space: normal; }
         > .o_field_widget { min-width: 220px !important; }
     }
-    input:not([type="checkbox"]), textarea, .o_field_widget button, .o_field_widget span {
-        width: 100%; color: #14406b; font-size: 20px; text-align: right;
-        background: transparent; border: 0;
+    input:not([type="checkbox"]), textarea, .o_field_widget button, .o_field_widget span, .o_field_widget a {
+        width: 100%; color: #111; font-size: 19px; text-align: right;
+        background: transparent; border: 0; box-shadow: none;
     }
     input:focus, textarea:focus { background: #eef5fc; }
     .o_field_invalid { background: #fdecec; }
-    .pr_half { width: 50%; }
-    .pr_foot { margin-top: 24px; }
-    .pr_sign_blank { display: flex; align-items: flex-end; gap: 15px; margin: 28px 0 8px; font-weight: bold;
+    .pr_half { width: 55%; }
+    .pr_foot { margin-top: 26px; }
+    .pr_sign_blank { display: flex; align-items: flex-end; gap: 15px; margin: 26px 0 10px; font-weight: bold;
         > span { white-space: nowrap; }
-        .pr_blank { flex: 1; height: 70px; min-width: 200px; border-bottom: 1px solid #555; }
     }
     .pr_center { text-align: center; }
     .pr_end { text-align: left; font-weight: bold; margin-top: 24px; }
-    small { display: block; border-top: 1px solid #555; margin-top: 20px; font-size: 14px; }
+    small { display: block; border-top: 1px solid #555; margin-top: 22px; padding-top: 6px; font-size: 14px; }
 }
 /*rtl:end:ignore*/

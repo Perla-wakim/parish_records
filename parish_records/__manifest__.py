@@ -1,12 +1,13 @@
 {
     'name': 'سجلات الرعية',
-    'version': '20.0.3.13.0',
+    'version': '20.0.3.14.0',
     'author': 'Perla Wakim',
     'license': 'LGPL-3',
     'depends': ['base', 'web', 'contacts', 'mail'],
     'data': [
         'data/sequences.xml',
         'data/places.xml',
+        'data/lang.xml',
         'security/groups.xml',
         'security/ir.access.csv',
         'views/res_partner_views.xml',

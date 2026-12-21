@@ -22,20 +22,20 @@
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><div class="pr_parish_text"><field name="parish_text" placeholder="اسم الكنيسة"/></div><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
-   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
+   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no" force_save="1"/></div>
   </div>
 <h2>شهادة ولادة وعماد</h2>
-  <div class="pr_row pr_half"><span>سجل</span><field name="register_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>رقم</span><field name="register_no" readonly="1" required="1"/></div>
+  <div class="pr_row pr_half"><span>سجل</span><field name="register_city_id" force_save="1" readonly="1" required="1" options="{'no_create': true}"/><span>رقم</span><field name="register_no" force_save="1" readonly="1" required="1"/></div>
   <div class="pr_row"><span>اسم المعتمد: بالمناداة</span><field name="name" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True}"/><field name="name_ar" placeholder="الاسم بالعربية"/><span>بالعماد</span><field name="baptism_name"/></div>
-  <div class="pr_row"><span>الأب وشهرته</span><field name="father" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="father_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>الأم وشهرتها</span><field name="mother" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="mother_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>الأب وشهرته</span><field name="father" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="father_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>الأم وشهرتها</span><field name="mother" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="mother_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>العرّاب</span><field name="godfather" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="godfather_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>العرّابة</span><field name="godmother" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="godmother_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>مكان وتاريخ الولادة</span><field name="birth_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" readonly="1" required="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>مكان وتاريخ الولادة</span><field name="birth_city_id" force_save="1" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" force_save="1" readonly="1" required="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>مكان وتاريخ العماد والتثبيت</span><field name="baptism_city_id" options="{'no_create': true}"/><span>بتاريخ</span><field name="baptism_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>الكاهن المعمِّد</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row pr_text"><span>أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><field name="town_city_id" options="{'no_create': true}"/><span>للاعتماد عليها عند الاقتضاء</span></div>
-  <div class="pr_row pr_foot"><span>في</span><field name="weekday" readonly="1"/><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
+  <div class="pr_row pr_foot"><span>في</span><field name="weekday" force_save="1" readonly="1"/><field name="issue_date" force_save="1" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span></div>
  </sheet>
  <chatter/>
@@ -51,19 +51,19 @@
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><div class="pr_parish_text"><field name="parish_text" placeholder="اسم الكنيسة"/></div><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
-   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
+   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no" force_save="1"/></div>
   </div>
 <h2>شهادة ولادة وعماد ومطلق حال (١)</h2>
-  <div class="pr_row"><span>بعد التحري والتدقيق نشهد ونثبت أن</span><field name="name" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True}"/><field name="name_ar" placeholder="الاسم بالعربية"/><span>ابن</span><field name="father" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="father_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>والدته</span><field name="mother" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="mother_ar" placeholder="الاسم بالعربية"/><span>من أبناء </span><field name="church_city_id" options="{'no_create': true}"/><span>كنيسة</span><field name="church_text" placeholder="اسم الكنيسة"/><span>بلدة</span><field name="town_city_id" options="{'no_create': true}"/></div>
-  <div class="pr_row"><span>المولود في</span><field name="birth_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" readonly="1" required="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>بعد التحري والتدقيق نشهد ونثبت أن</span><field name="name" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True}"/><field name="name_ar" placeholder="الاسم بالعربية"/><span>ابن</span><field name="father" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="father_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>والدته</span><field name="mother" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="mother_ar" placeholder="الاسم بالعربية"/><span>من أبناء </span><field name="church_city_id" options="{'no_create': true}"/><span>كنيسة</span><field name="church_text" placeholder="اسم الكنيسة"/><span>بلدة</span><field name="town_city_id" options="{'no_create': true}"/></div>
+  <div class="pr_row"><span>المولود في</span><field name="birth_city_id" force_save="1" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" force_save="1" readonly="1" required="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>المعمَّد(ة) والمثبت(ة) بتاريخ</span><field name="baptism_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>الكاهن المعمِّد:</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>العرّاب:</span><field name="godfather" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="godfather_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>العرّابة:</span><field name="godmother" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="godmother_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row pr_text"><span>لا يزال حتى تاريخه غير مرتبط(ة) بعهد خطبة أو عقد زواج ولا يمنع زواجه(ا) مانع (٢) من</span><field name="impediment"/></div>
   <p class="pr_center">وإثباتاً لما ذكر، وبناءً على الطلب، أعطينا هذه الشهادة للاعتماد عليها</p>
-  <div class="pr_row pr_foot"><span>في</span><field name="weekday" readonly="1"/><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
+  <div class="pr_row pr_foot"><span>في</span><field name="weekday" force_save="1" readonly="1"/><field name="issue_date" force_save="1" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_sign_blank"><span>التوقيع / إمضاء الخوري</span></div>
   <div class="pr_row pr_half"><span>المدينة</span><field name="city_id" options="{'no_create': true}"/><span>خادم رعية</span><field name="parish_servant"/></div>
   <div class="pr_row"><field name="needs_permit"/><span>(٣) إذن زواج لفتاة ذاهبة إلى كنيسة أخرى</span></div>
@@ -88,25 +88,25 @@
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><div class="pr_parish_text"><field name="parish_text" placeholder="اسم الكنيسة"/></div><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
-   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
+   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no" force_save="1"/></div>
   </div>
 <h2>بيان إكليل</h2><p class="pr_center">(يرسل إلى المطرانية)</p>
   <div class="pr_row"><span>اسم الزوج وشهرته</span><field name="name" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="name_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>اسم والده</span><field name="groom_father" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="groom_father_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>اسم والدته</span><field name="groom_mother" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="groom_mother_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>مكان وتاريخ ولادته</span><field name="groom_birth_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="groom_birth_date" readonly="1" required="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>اسم والده</span><field name="groom_father" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="groom_father_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>اسم والدته</span><field name="groom_mother" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="groom_mother_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>مكان وتاريخ ولادته</span><field name="groom_birth_city_id" force_save="1" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="groom_birth_date" force_save="1" readonly="1" required="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>اسم الإشبين</span><field name="best_man" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="best_man_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>اسم الزوجة وشهرتها</span><field name="bride" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="bride_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>اسم والدها</span><field name="bride_father" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="bride_father_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>اسم والدتها</span><field name="bride_mother" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="bride_mother_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>مكان وتاريخ ولادتها</span><field name="bride_birth_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="bride_birth_date" readonly="1" required="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>اسم والدها</span><field name="bride_father" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="bride_father_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>اسم والدتها</span><field name="bride_mother" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="bride_mother_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>مكان وتاريخ ولادتها</span><field name="bride_birth_city_id" force_save="1" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="bride_birth_date" force_save="1" readonly="1" required="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>اسم الإشبينة</span><field name="bridesmaid" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="bridesmaid_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>مكان الإكليل</span><field name="place_city_id" options="{'no_create': true}"/></div>
   <div class="pr_row"><span>تاريخ الإكليل</span><field name="date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>الكاهن المكلِّل</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
   <div class="pr_row"><span>رقم الإذن</span><field name="permit_no"/></div>
   <div class="pr_row"><span>تاريخ الإذن</span><field name="permit_date" options="{'numeric': true}"/></div>
-  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" force_save="1" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
   <div class="pr_sign_blank"><span>إمضاء الخوري</span></div>
  </sheet>
@@ -123,20 +123,20 @@
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><div class="pr_parish_text"><field name="parish_text" placeholder="اسم الكنيسة"/></div><field name="city_id" options="{'no_create': true}"/></div></div>
    </div>
    <img src="/parish_records/static/description/crest.png" alt="شعار"/>
-   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no"/></div>
+   <div class="pr_header_left"><span>رقم الصادر</span><field name="issue_no" force_save="1"/></div>
   </div>
 <h2>بيان وفاة</h2><p class="pr_center">(يرسل إلى المطرانية)</p>
   <div class="pr_row"><span>اسم المتوفى وشهرته</span><field name="name" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True}"/><field name="name_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>اسم والده</span><field name="father" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="father_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>اسم أمه</span><field name="mother" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="mother_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>مكان وتاريخ ميلاده</span><field name="birth_city_id" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" readonly="1" required="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>اسم والده</span><field name="father" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="father_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>اسم أمه</span><field name="mother" force_save="1" readonly="1" required="1" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'female'}"/><field name="mother_ar" placeholder="الاسم بالعربية"/></div>
+  <div class="pr_row"><span>مكان وتاريخ ميلاده</span><field name="birth_city_id" force_save="1" readonly="1" required="1" options="{'no_create': true}"/><span>بتاريخ</span><field name="birth_date" force_save="1" readonly="1" required="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>مكان وتاريخ وفاته</span><field name="death_city_id" options="{'no_create': true}"/><span>بتاريخ</span><field name="death_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>سبب الوفاة</span><field name="cause"/></div>
   <div class="pr_row"><span>قبوله الأسرار</span><field name="sacraments"/></div>
   <div class="pr_row"><span>مكان وتاريخ الجناز</span><field name="funeral_city_id" options="{'no_create': true}"/><span>بتاريخ</span><field name="funeral_date" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>مكان الدفن</span><field name="burial_city_id" options="{'no_create': true}"/></div>
   <div class="pr_row"><span>الكاهن المجنِّز</span><field name="priest" options="{'no_create': true, 'no_quick_create': true, 'no_edit': true}" domain="[('is_company','=',False)]" context="{'parish_certificate_name': True, 'default_gender': 'male'}"/><field name="priest_ar" placeholder="الاسم بالعربية"/></div>
-  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" readonly="1" options="{'numeric': true}"/></div>
+  <div class="pr_row"><span>تاريخ التحرير</span><field name="issue_date" force_save="1" readonly="1" options="{'numeric': true}"/></div>
   <div class="pr_row"><span>ملاحظات</span><field name="notes"/></div>
   <div class="pr_sign_blank"><span>إمضاء الخوري</span></div>
  </sheet>

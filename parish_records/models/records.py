@@ -28,12 +28,26 @@ def _fill_arabic(records, source):
 
 
 def _autofill_from_contact(rec, person_field, mapping):
-    """Keep the readonly relation fields in sync with the chosen contact."""
+    """Keep the readonly relation fields in sync with the chosen contact.
+
+    Returns an onchange warning when the contact is missing some of the data,
+    so the user knows what to complete in Contacts.
+    """
     person = rec[person_field]
     if not person:
-        return
+        return None
+    missing = []
     for target, source in mapping.items():
         rec[target] = person[source]
+        if not person[source]:
+            missing.append(person._fields[source].string)
+    if missing:
+        return {'warning': {
+            'title': 'بيانات ناقصة في جهة الاتصال',
+            'message': 'الرجاء إكمال هذه البيانات في جهة الاتصال "%s" ثم اختيارها من جديد: %s'
+                       % (person.display_name, '، '.join(missing)),
+        }}
+    return None
 
 
 _AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
@@ -333,7 +347,7 @@ class ParishBaptism(models.Model):
 
     @api.onchange('name')
     def _onchange_name_contact(self):
-        _autofill_from_contact(self, 'name', {
+        return _autofill_from_contact(self, 'name', {
             'father': 'father_id',
             'mother': 'mother_id',
             'birth_city_id': 'birth_city_id',
@@ -446,7 +460,7 @@ class ParishFreeStatus(models.Model):
 
     @api.onchange('name')
     def _onchange_name_contact(self):
-        _autofill_from_contact(self, 'name', {
+        return _autofill_from_contact(self, 'name', {
             'father': 'father_id',
             'mother': 'mother_id',
             'birth_city_id': 'birth_city_id',
@@ -455,7 +469,7 @@ class ParishFreeStatus(models.Model):
 
     @api.onchange('daughter')
     def _onchange_daughter_contact(self):
-        _autofill_from_contact(self, 'daughter', {
+        return _autofill_from_contact(self, 'daughter', {
             'birth_city_id': 'birth_city_id',
             'birth_date': 'birth_date',
         })
@@ -575,7 +589,7 @@ class ParishMarriage(models.Model):
 
     @api.onchange('name')
     def _onchange_groom_contact(self):
-        _autofill_from_contact(self, 'name', {
+        return _autofill_from_contact(self, 'name', {
             'groom_father': 'father_id',
             'groom_mother': 'mother_id',
             'groom_birth_city_id': 'birth_city_id',
@@ -584,7 +598,7 @@ class ParishMarriage(models.Model):
 
     @api.onchange('bride')
     def _onchange_bride_contact(self):
-        _autofill_from_contact(self, 'bride', {
+        return _autofill_from_contact(self, 'bride', {
             'bride_father': 'father_id',
             'bride_mother': 'mother_id',
             'bride_birth_city_id': 'birth_city_id',
@@ -658,7 +672,7 @@ class ParishDeath(models.Model):
 
     @api.onchange('name')
     def _onchange_name_contact(self):
-        _autofill_from_contact(self, 'name', {
+        return _autofill_from_contact(self, 'name', {
             'father': 'father_id',
             'mother': 'mother_id',
             'birth_city_id': 'birth_city_id',

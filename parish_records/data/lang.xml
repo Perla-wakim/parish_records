@@ -1,0 +1,7 @@
+<odoo>
+    <!-- Dates are typed and shown as day/month/year (17/12/2026). -->
+    <function model="res.lang" name="write">
+        <value model="res.lang" search="[('active', '=', True)]"/>
+        <value eval="{'date_format': '%d/%m/%Y'}"/>
+    </function>
+</odoo>
