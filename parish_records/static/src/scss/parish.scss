@@ -1,12 +1,13 @@
 /*rtl:begin:ignore*/
 .o_form_view.pr_paper {
-    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: #f2f2f2; }
+    /* On-screen: plain form (no paper background). The PDF keeps its own styling. */
+    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: transparent; }
     .o_form_sheet {
         direction: rtl; text-align: right;
-        width: 100%; max-width: 900px !important; min-height: 100%;
-        margin: 0 auto; padding: 36px 6%;
-        background: #fff; color: #111; font-size: 19px; line-height: 1.5;
-        box-shadow: 0 0 6px rgba(0, 0, 0, .15);
+        width: 100%; max-width: 100% !important; min-height: 0;
+        margin: 0; padding: 0;
+        background: transparent; color: #111; font-size: 19px; line-height: 1.5;
+        box-shadow: none;
     }
     .pr_actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 

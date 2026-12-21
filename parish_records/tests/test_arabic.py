@@ -252,20 +252,49 @@ class TestParishRecords(TransactionCase):
             self.assertEqual(model_fields['parish_text'].type, 'char')
             self.assertEqual(model_fields['city_id'].comodel_name, 'parish.city')
 
+    def test_missing_contact_data_gives_clear_error(self):
+        city = self._city()
+        child = self._partner('الابن', gender='male')  # no father/mother/birth data
+        today = fields.Date.today()
+        with self.assertRaises(ValidationError):
+            self.env['parish.baptism'].create({
+                'name': child.id,
+                'baptism_name': 'بالعماد',
+                'city_id': city.id,
+                'baptism_date': fields.Date.to_string(today - timedelta(days=20)),
+            })
+
+
     def test_certificate_saves_with_city_only(self):
         # A paper no longer needs a church from a list: the city is enough.
         city = self._city()
+        father = self._partner('الأب', gender='male')
+        mother = self._partner('الأم', gender='female')
         child = self._partner('الابن', gender='male')
         today = fields.Date.today()
+        child.write({
+            'father_id': father.id,
+            'mother_id': mother.id,
+            'birth_city_id': city.id,
+            'birth_date': today - timedelta(days=30),
+            'register_city_id': city.id,
+            'register_no': '١٢٣',
+        })
         record = self.env['parish.baptism'].create({
             'name': child.id,
             'baptism_name': 'بالعماد',
             'city_id': city.id,
-            'birth_date': fields.Date.to_string(today - timedelta(days=30)),
             'baptism_date': fields.Date.to_string(today - timedelta(days=20)),
         })
         self.assertEqual(record.city_id, city)
         self.assertFalse(record.parish_text)
+        # contact-derived fields are filled server-side (readonly in the form)
+        self.assertEqual(record.father, father)
+        self.assertEqual(record.mother, mother)
+        self.assertEqual(record.birth_city_id, city)
+        self.assertEqual(record.birth_date, today - timedelta(days=30))
+        self.assertEqual(record.register_city_id, city)
+        self.assertEqual(record.register_no, '١٢٣')
         record.write({'parish_text': 'رعية مار الياس'})
         self.assertEqual(record.parish_text, 'رعية مار الياس')
 

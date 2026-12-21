@@ -18,6 +18,9 @@ TRANSLIT_CHARS = {
     's': 'س', 't': 'ت', 'u': 'و', 'v': 'ف', 'w': 'و', 'x': 'كس',
     'y': 'ي', 'z': 'ز',
 }
+# Characters that are safe to drop during transliteration (apostrophes, quotes,
+# punctuation marks that the Arabic-only validator would reject).
+_DROP_CHARS = str.maketrans('', '', "'\"`’‘’“”.,;:!?()[]{}")
 
 
 def _to_arabic_name(value):
@@ -27,10 +30,20 @@ def _to_arabic_name(value):
     text = ' '.join(value.split())
     if ARABIC_CHAR.search(text):
         return text
-    text = text.casefold().rstrip('e')
+    text = text.casefold().rstrip('e').translate(_DROP_CHARS)
     for latin, arabic in TRANSLIT_PAIRS:
         text = text.replace(latin, arabic)
-    return ''.join(TRANSLIT_CHARS.get(char, char) for char in text)
+    result = []
+    for char in text:
+        mapped = TRANSLIT_CHARS.get(char)
+        if mapped is not None:
+            result.append(mapped)
+        elif char == ' ' or char == '-':
+            result.append(char)
+        elif ARABIC_CHAR.match(char):
+            result.append(char)
+        # other non-Arabic chars are dropped so the suggestion passes validation
+    return ' '.join(''.join(result).split())
 
 
 class ResPartner(models.Model):

@@ -50,6 +50,22 @@ def _autofill_from_contact(rec, person_field, mapping):
     return None
 
 
+def _sync_from_contact(rec, person_field, mapping):
+    """Server-side copy of contact data (safety net).
+
+    The form uses readonly+force_save for these fields, but if the web client
+    does not submit a readonly value (or the onchange was interrupted), the
+    database would reject the save with a raw "Missing required field" error.
+    Filling on the server keeps the saved record consistent with the contact.
+    """
+    person = rec[person_field]
+    if not person:
+        return
+    for target, source in mapping.items():
+        if not rec[target] and person[source]:
+            rec[target] = person[source]
+
+
 _AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 
@@ -175,13 +191,39 @@ class ParishSignatureMixin(models.AbstractModel):
     _description = 'Signature storage (no digital drawing)'
     # Kept for compatibility / attachments. It is not drawn or required any more;
     # the certificate form and printout show an empty line for a handwritten signature.
-    signature = fields.Image('التوقيع', max_width=200, max_height=200)
+    signature = fields.Image('التوقيع', max_width=200, max_height=200, exportable=False)
 
 
 class ParishPeopleMixin(models.AbstractModel):
     _name = 'parish.people.mixin'
     _description = 'People validation'
     _gender_map = {}
+    # person_field -> {target field on certificate: source field on contact}
+    _contact_sync_map = {}
+    _contact_required_fields = ()
+
+    @api.model
+    def fields_get(self, allfields=None, attributes=None):
+        res = super().fields_get(allfields=allfields, attributes=attributes)
+        # Mail/chatter technical fields are noisy/bulky in exports and can make
+        # "export all fields" fail or produce unusable spreadsheets.
+        non_exportable = {
+            'message_ids', 'message_follower_ids', 'activity_ids',
+            'message_partner_ids', 'message_attachment_count',
+            'message_has_error', 'message_has_error_counter',
+            'message_has_sms_error', 'message_is_follower',
+            'message_main_attachment_id', 'message_needaction',
+            'message_needaction_counter', 'message_unread',
+            'message_unread_counter', 'website_message_ids',
+            'activity_exception_decoration', 'activity_exception_icon',
+            'activity_state', 'activity_summary', 'activity_type_icon',
+            'activity_type_id', 'activity_user_id', 'activity_date_deadline',
+            'has_message', 'rating_ids',
+        }
+        for name in non_exportable:
+            if name in res:
+                res[name]['exportable'] = False
+        return res
 
     _WEEKDAY_AR = {
         'monday': 'الاثنين', 'tuesday': 'الثلاثاء', 'wednesday': 'الأربعاء',
@@ -212,6 +254,63 @@ class ParishPeopleMixin(models.AbstractModel):
             days = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
             return self._WEEKDAY_AR[days[value.weekday()]]
         return ''
+
+    def _sync_contact_fields(self):
+        for rec in self:
+            for person_field, mapping in self._contact_sync_map.items():
+                _sync_from_contact(rec, person_field, mapping)
+        required = getattr(self, '_contact_required_fields', ())
+        for rec in self:
+            for name in required:
+                if not rec[name]:
+                    field = rec._fields[name]
+                    raise ValidationError(
+                        'الرجاء تعبئة حقل "%s". إذا كان هذا الحقل يُعبأ تلقائياً من جهة الاتصال، '
+                        'فتأكد أن جهة الاتصال تحتوي على هذه المعلومة ثم اخترها من جديد.'
+                        % field.string
+                    )
+
+    def _prefill_contact_vals(self, vals):
+        """Fill missing contact-derived values before DB insert/update.
+
+        Readonly fields are shown on the form but the web client may not send
+        them back in every RPC payload. Copying the values server-side prevents
+        raw database 'Missing required field' errors and keeps the record in
+        sync with the selected contact.
+        """
+        vals = dict(vals)
+        for person_field, mapping in self._contact_sync_map.items():
+            person_id = vals.get(person_field)
+            if not person_id:
+                continue
+            missing = [source for target, source in mapping.items() if not vals.get(target)]
+            if not missing:
+                continue
+            person = self.env['res.partner'].browse(person_id).exists()
+            if not person:
+                continue
+            for target, source in mapping.items():
+                if vals.get(target):
+                    continue
+                value = person[source]
+                if value:
+                    vals[target] = value.id if hasattr(value, 'id') else value
+        return vals
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [self._prefill_contact_vals(vals) for vals in vals_list]
+        records = super().create(vals_list)
+        records._sync_contact_fields()
+        return records
+
+    def write(self, vals):
+        if any(field in vals for field in self._contact_sync_map):
+            vals = self._prefill_contact_vals(vals)
+        result = super().write(vals)
+        self._sync_contact_fields()
+        return result
+
 
     def crest_src(self):
         """The diocese crest embedded in the PDF (no external image request)."""
@@ -284,6 +383,17 @@ class ParishBaptism(models.Model):
         'father': 'male', 'mother': 'female',
         'godfather': 'male', 'godmother': 'female', 'priest': 'male',
     }
+    _contact_sync_map = {
+        'name': {
+            'father': 'father_id',
+            'mother': 'mother_id',
+            'birth_city_id': 'birth_city_id',
+            'birth_date': 'birth_date',
+            'register_city_id': 'register_city_id',
+            'register_no': 'register_no',
+        },
+    }
+    _contact_required_fields = ('father', 'mother', 'birth_city_id', 'birth_date', 'register_city_id', 'register_no')
 
     # The city is picked from the city list; the parish (church) name next to
     # it in the header is typed by the user (parish_text, see the header mixin).
@@ -347,14 +457,7 @@ class ParishBaptism(models.Model):
 
     @api.onchange('name')
     def _onchange_name_contact(self):
-        return _autofill_from_contact(self, 'name', {
-            'father': 'father_id',
-            'mother': 'mother_id',
-            'birth_city_id': 'birth_city_id',
-            'birth_date': 'birth_date',
-            'register_city_id': 'register_city_id',
-            'register_no': 'register_no',
-        })
+        return _autofill_from_contact(self, 'name', self._contact_sync_map.get('name', {}))
 
     @api.constrains('birth_date', 'baptism_date', 'issue_date')
     def _check_dates(self):
@@ -379,6 +482,15 @@ class ParishFreeStatus(models.Model):
         'godfather': 'male', 'godmother': 'female',
         'priest': 'male', 'daughter': 'female', 'young_man': 'male',
     }
+    _contact_sync_map = {
+        'name': {
+            'father': 'father_id',
+            'mother': 'mother_id',
+            'birth_city_id': 'birth_city_id',
+            'birth_date': 'birth_date',
+        },
+    }
+    _contact_required_fields = ('father', 'mother', 'birth_city_id', 'birth_date')
 
     # The city is picked from the city list; the parish (church) name next to
     # it in the header is typed by the user (parish_text, see the header mixin).
@@ -460,12 +572,7 @@ class ParishFreeStatus(models.Model):
 
     @api.onchange('name')
     def _onchange_name_contact(self):
-        return _autofill_from_contact(self, 'name', {
-            'father': 'father_id',
-            'mother': 'mother_id',
-            'birth_city_id': 'birth_city_id',
-            'birth_date': 'birth_date',
-        })
+        return _autofill_from_contact(self, 'name', self._contact_sync_map.get('name', {}))
 
     @api.onchange('daughter')
     def _onchange_daughter_contact(self):
@@ -507,6 +614,24 @@ class ParishMarriage(models.Model):
         'best_man': 'male', 'bride': 'female', 'bride_father': 'male',
         'bride_mother': 'female', 'bridesmaid': 'female', 'priest': 'male',
     }
+    _contact_sync_map = {
+        'name': {
+            'groom_father': 'father_id',
+            'groom_mother': 'mother_id',
+            'groom_birth_city_id': 'birth_city_id',
+            'groom_birth_date': 'birth_date',
+        },
+        'bride': {
+            'bride_father': 'father_id',
+            'bride_mother': 'mother_id',
+            'bride_birth_city_id': 'birth_city_id',
+            'bride_birth_date': 'birth_date',
+        },
+    }
+    _contact_required_fields = (
+        'groom_father', 'groom_mother', 'groom_birth_city_id', 'groom_birth_date',
+        'bride_father', 'bride_mother', 'bride_birth_city_id', 'bride_birth_date',
+    )
 
     issue_no = fields.Char(
         'رقم الصادر', required=True, readonly=True, copy=False,
@@ -589,21 +714,11 @@ class ParishMarriage(models.Model):
 
     @api.onchange('name')
     def _onchange_groom_contact(self):
-        return _autofill_from_contact(self, 'name', {
-            'groom_father': 'father_id',
-            'groom_mother': 'mother_id',
-            'groom_birth_city_id': 'birth_city_id',
-            'groom_birth_date': 'birth_date',
-        })
+        return _autofill_from_contact(self, 'name', self._contact_sync_map.get('name', {}))
 
     @api.onchange('bride')
     def _onchange_bride_contact(self):
-        return _autofill_from_contact(self, 'bride', {
-            'bride_father': 'father_id',
-            'bride_mother': 'mother_id',
-            'bride_birth_city_id': 'birth_city_id',
-            'bride_birth_date': 'birth_date',
-        })
+        return _autofill_from_contact(self, 'bride', self._contact_sync_map.get('bride', {}))
 
     @api.constrains('permit_date', 'date')
     def _check_dates(self):
@@ -625,6 +740,15 @@ class ParishDeath(models.Model):
     _gender_map = {
         'father': 'male', 'mother': 'female', 'priest': 'male',
     }
+    _contact_sync_map = {
+        'name': {
+            'father': 'father_id',
+            'mother': 'mother_id',
+            'birth_city_id': 'birth_city_id',
+            'birth_date': 'birth_date',
+        },
+    }
+    _contact_required_fields = ('father', 'mother', 'birth_city_id', 'birth_date')
 
     issue_no = fields.Char(
         'رقم الصادر', required=True, readonly=True, copy=False,
@@ -660,6 +784,7 @@ class ParishDeath(models.Model):
     funeral_city_id = fields.Many2one('parish.city', 'مدينة الجناز')
     funeral_date = _date('تاريخ الجناز')
     burial_city_id = fields.Many2one('parish.city', 'مدينة الدفن')
+    burial_place = fields.Char('مكان الدفن')
     priest = _person('الكاهن المجنِّز', 'male')
     priest_ar = fields.Char('الكاهن المجنِّز (بالعربية)', compute='_compute_priest_ar', store=True, readonly=False)
 
@@ -672,12 +797,7 @@ class ParishDeath(models.Model):
 
     @api.onchange('name')
     def _onchange_name_contact(self):
-        return _autofill_from_contact(self, 'name', {
-            'father': 'father_id',
-            'mother': 'mother_id',
-            'birth_city_id': 'birth_city_id',
-            'birth_date': 'birth_date',
-        })
+        return _autofill_from_contact(self, 'name', self._contact_sync_map.get('name', {}))
 
     @api.constrains('birth_date', 'death_date', 'funeral_date', 'issue_date')
     def _check_dates(self):
