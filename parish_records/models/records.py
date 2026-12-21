@@ -255,6 +255,14 @@ class ParishPeopleMixin(models.AbstractModel):
             return self._WEEKDAY_AR[days[value.weekday()]]
         return ''
 
+    def _contact_missing_message(self, field_name):
+        field = self._fields[field_name]
+        return (
+            'الرجاء تعبئة حقل "%s". إذا كان هذا الحقل يُعبأ تلقائياً من جهة الاتصال، '
+            'فتأكد أن جهة الاتصال تحتوي على هذه المعلومة ثم اخترها من جديد.'
+            % field.string
+        )
+
     def _sync_contact_fields(self):
         for rec in self:
             for person_field, mapping in self._contact_sync_map.items():
@@ -263,12 +271,7 @@ class ParishPeopleMixin(models.AbstractModel):
         for rec in self:
             for name in required:
                 if not rec[name]:
-                    field = rec._fields[name]
-                    raise ValidationError(
-                        'الرجاء تعبئة حقل "%s". إذا كان هذا الحقل يُعبأ تلقائياً من جهة الاتصال، '
-                        'فتأكد أن جهة الاتصال تحتوي على هذه المعلومة ثم اخترها من جديد.'
-                        % field.string
-                    )
+                    raise ValidationError(self._contact_missing_message(name))
 
     def _prefill_contact_vals(self, vals):
         """Fill missing contact-derived values before DB insert/update.
@@ -299,18 +302,79 @@ class ParishPeopleMixin(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
-        vals_list = [self._prefill_contact_vals(vals) for vals in vals_list]
-        records = super().create(vals_list)
-        records._sync_contact_fields()
+        prepared = []
+        for vals in vals_list:
+            vals = self._prefill_contact_vals(dict(vals))
+            # Guarantee DB-required contact-derived values are present before INSERT.
+            for person_field, mapping in self._contact_sync_map.items():
+                person_id = vals.get(person_field)
+                if not person_id:
+                    continue
+                person = self.env['res.partner'].browse(person_id).exists()
+                if not person:
+                    continue
+                for target, source in mapping.items():
+                    if vals.get(target):
+                        continue
+                    value = person[source]
+                    if value:
+                        vals[target] = value.id if isinstance(value, models.BaseModel) else value
+                    elif target in getattr(self, '_contact_required_fields', ()):
+                        raise ValidationError(self._contact_missing_message(target))
+            # Final guard: never let a DB NOT NULL produce a raw ORM error.
+            for name in getattr(self, '_contact_required_fields', ()):
+                if not vals.get(name):
+                    field = self._fields.get(name)
+                    selected = any(
+                        vals.get(person_field)
+                        for person_field, mapping in self._contact_sync_map.items()
+                        if name in mapping
+                    )
+                    if selected or (field and field.required):
+                        raise ValidationError(self._contact_missing_message(name))
+            prepared.append(vals)
+        records = super().create(prepared)
+        # Final sync in case anything was still missing (uses stored contact).
+        if not self.env.context.get('_parish_skip_contact_sync'):
+            for rec in records:
+                updates = {}
+                for person_field, mapping in rec._contact_sync_map.items():
+                    person = rec[person_field]
+                    if not person:
+                        continue
+                    for target, source in mapping.items():
+                        value = person[source]
+                        if value and not rec[target]:
+                            updates[target] = value
+                if updates:
+                    rec.with_context(_parish_skip_contact_sync=True).write(updates)
+            records._sync_contact_fields()
+        for record in records:
+            _validate_people(record)
         return records
 
     def write(self, vals):
+        vals = dict(vals)
         if any(field in vals for field in self._contact_sync_map):
             vals = self._prefill_contact_vals(vals)
         result = super().write(vals)
-        self._sync_contact_fields()
+        if not self.env.context.get('_parish_skip_contact_sync'):
+            for rec in self:
+                updates = {}
+                for person_field, mapping in rec._contact_sync_map.items():
+                    person = rec[person_field]
+                    if not person:
+                        continue
+                    for target, source in mapping.items():
+                        value = person[source]
+                        if value and not rec[target]:
+                            updates[target] = value
+                if updates:
+                    rec.with_context(_parish_skip_contact_sync=True).write(updates)
+            self._sync_contact_fields()
+        for record in self:
+            _validate_people(record)
         return result
-
 
     def crest_src(self):
         """The diocese crest embedded in the PDF (no external image request)."""
@@ -330,19 +394,6 @@ class ParishPeopleMixin(models.AbstractModel):
         if not partner:
             return ''
         return partner._parish_arabic_name() or ''
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        records = super().create(vals_list)
-        for record in records:
-            _validate_people(record)
-        return records
-
-    def write(self, vals):
-        result = super().write(vals)
-        for record in self:
-            _validate_people(record)
-        return result
 
 
 class ParishHeaderMixin(models.AbstractModel):
