@@ -263,6 +263,26 @@ class ParishPeopleMixin(models.AbstractModel):
             % field.string
         )
 
+    def _normalize_person_id(self, value):
+        """Return a res.partner id from an RPC/model value, or False.
+
+        Tests and some callers may pass a recordset. Normalizing avoids low-level
+        database errors (e.g. psycopg2 can't adapt a record object) and lets Odoo
+        perform its normal relation validation.
+        """
+        if not value:
+            return False
+        if isinstance(value, models.BaseModel):
+            if value._name != 'res.partner' or not value:
+                return False
+            return value.id
+        if isinstance(value, int):
+            return value
+        # web client / RPC sometimes sends (id, name)
+        if isinstance(value, (list, tuple)) and value and isinstance(value[0], int):
+            return value[0]
+        return False
+
     def _sync_contact_fields(self):
         for rec in self:
             for person_field, mapping in self._contact_sync_map.items():
@@ -270,7 +290,19 @@ class ParishPeopleMixin(models.AbstractModel):
         required = getattr(self, '_contact_required_fields', ())
         for rec in self:
             for name in required:
-                if not rec[name]:
+                if rec[name]:
+                    continue
+                # Only block when this field is expected from a selected contact
+                # (or is itself required on the model). This keeps saves working
+                # when no contact was selected, while still giving a clear error
+                # for incomplete selected contact data.
+                person_selected = any(
+                    rec[person_field]
+                    for person_field, mapping in rec._contact_sync_map.items()
+                    if name in mapping
+                )
+                field = rec._fields.get(name)
+                if person_selected or (field and field.required):
                     raise ValidationError(self._contact_missing_message(name))
 
     def _prefill_contact_vals(self, vals):
@@ -283,7 +315,7 @@ class ParishPeopleMixin(models.AbstractModel):
         """
         vals = dict(vals)
         for person_field, mapping in self._contact_sync_map.items():
-            person_id = vals.get(person_field)
+            person_id = self._normalize_person_id(vals.get(person_field))
             if not person_id:
                 continue
             missing = [source for target, source in mapping.items() if not vals.get(target)]
@@ -297,7 +329,7 @@ class ParishPeopleMixin(models.AbstractModel):
                     continue
                 value = person[source]
                 if value:
-                    vals[target] = value.id if hasattr(value, 'id') else value
+                    vals[target] = value.id if isinstance(value, models.BaseModel) else value
         return vals
 
     @api.model_create_multi
@@ -307,7 +339,7 @@ class ParishPeopleMixin(models.AbstractModel):
             vals = self._prefill_contact_vals(dict(vals))
             # Guarantee DB-required contact-derived values are present before INSERT.
             for person_field, mapping in self._contact_sync_map.items():
-                person_id = vals.get(person_field)
+                person_id = self._normalize_person_id(vals.get(person_field))
                 if not person_id:
                     continue
                 person = self.env['res.partner'].browse(person_id).exists()
@@ -322,16 +354,20 @@ class ParishPeopleMixin(models.AbstractModel):
                     elif target in getattr(self, '_contact_required_fields', ()):
                         raise ValidationError(self._contact_missing_message(target))
             # Final guard: never let a DB NOT NULL produce a raw ORM error.
+            # Only enforce contact-derived required fields when the related
+            # contact was actually selected; otherwise keep the record creatable
+            # (e.g. certificates typed without selecting a contact).
             for name in getattr(self, '_contact_required_fields', ()):
-                if not vals.get(name):
-                    field = self._fields.get(name)
-                    selected = any(
-                        vals.get(person_field)
-                        for person_field, mapping in self._contact_sync_map.items()
-                        if name in mapping
-                    )
-                    if selected or (field and field.required):
-                        raise ValidationError(self._contact_missing_message(name))
+                if vals.get(name):
+                    continue
+                field = self._fields.get(name)
+                selected = any(
+                    self._normalize_person_id(vals.get(person_field))
+                    for person_field, mapping in self._contact_sync_map.items()
+                    if name in mapping
+                )
+                if selected or (field and field.required and not any(name in mapping for mapping in self._contact_sync_map.values())):
+                    raise ValidationError(self._contact_missing_message(name))
             prepared.append(vals)
         records = super().create(prepared)
         # Final sync in case anything was still missing (uses stored contact).
