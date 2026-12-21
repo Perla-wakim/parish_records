@@ -1,6 +1,9 @@
 import re
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+from .records import _norm_arabic_person_name
 
 # Arabic letters check: used to leave Arabic names unchanged.
 ARABIC_CHAR = re.compile(r'[\u0600-\u06FF]')
@@ -67,6 +70,30 @@ class ResPartner(models.Model):
     )
     birth_city_id = fields.Many2one('parish.city', string='مدينة الولادة')
     birth_date = fields.Date(string='تاريخ الولادة')
+
+    @api.constrains('father_id', 'mother_id', 'name', 'family_name', 'arabic_name')
+    def _check_not_own_parent(self):
+        """A contact cannot be their own father or mother.
+
+        Compared by ID; a different contact with the same normalized Arabic
+        full name is rejected too.
+        """
+        for partner in self:
+            own_name = None
+            for field, ar_text, en_text in (
+                ('father_id', 'أباً', 'father'), ('mother_id', 'أمّاً', 'mother'),
+            ):
+                parent = partner[field]
+                if not parent:
+                    continue
+                if own_name is None:
+                    own_name = _norm_arabic_person_name(partner._parish_base_arabic_name())
+                parent_name = _norm_arabic_person_name(parent._parish_base_arabic_name())
+                if parent.id == partner.id or (own_name and own_name == parent_name):
+                    raise ValidationError(
+                        'لا يمكن أن يكون الشخص %s لنفسه.\n'
+                        'A person cannot be their own %s.' % (ar_text, en_text)
+                    )
 
     def _parish_base_name(self):
         """First + last name only, as typed, without any company or prefix."""

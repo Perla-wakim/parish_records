@@ -51,11 +51,12 @@
      Arabic text itself, so the text is printed as-is (right-to-left). -->
 <template id="pr_style"><style>
 .pr_doc{font-family:'Amiri','DejaVu Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:#000;direction:rtl;text-align:right}
-.pr_doc .top{display:table;width:100%;margin:0 0 8px;font-weight:bold;font-size:16px}
 .pr_doc .hd{display:table;width:100%;margin-bottom:6px}
 .pr_doc .hd>div{display:table-cell;vertical-align:bottom}
-.pr_doc .hd_r{width:50%}.pr_doc .hd_c{width:20%;text-align:center}.pr_doc .hd_l{width:30%}
-.pr_doc .hd_c img{width:90px}
+.pr_doc .hd_r{width:55%}.pr_doc .hd_c{width:15%;text-align:center}.pr_doc .hd_l{width:30%}
+.pr_doc .hd_l.lft{text-align:left}
+.pr_doc .pa{width:90%;margin:6px 0 0}
+.pr_doc .hd_c img,.pr_doc .hd_l img{width:90px}
 .pr_doc .dio{font-weight:bold;text-align:right}
 .pr_doc .ttl{text-align:center;font-size:25px;font-weight:bold;margin:18px 0 14px}
 .pr_doc .row{display:table;width:100%;margin:13px 0}
@@ -80,13 +81,19 @@
 .pr_doc .sm{font-size:11px;border-top:1px solid #000;margin-top:12px;padding-top:4px}
 </style></template>
 
-<!-- Top of every certificate: parish name first, then diocese / crest / issue number. -->
+<!-- Top of every certificate: diocese text with the parish line below it (right corner), crest and issue number. -->
 <template id="pr_head">
-<div class="top"><span class="lb">رعية</span><span class="vl"><t t-out="o.parish_text or ''"/><t t-if="o.parish_text and o.city_id"> - </t><t t-out="o.city_id.name or ''"/></span></div>
 <div class="hd">
-    <div class="hd_r"><div class="dio">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div></div>
-    <div class="hd_c"><img t-att-src="o.crest_src()" alt=""/></div>
-    <div class="hd_l"><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-out="o.issue_no or ''"/></span></div></div>
+    <div class="hd_r"><div class="dio">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك</div>
+        <div class="row pa"><span class="lb">رعية</span><span class="vl"><t t-out="o.parish_text or ''"/><t t-if="o.parish_text and o.city_id"> - </t><t t-out="o.city_id.name or ''"/></span></div></div>
+    <t t-if="not crest_left">
+        <div class="hd_c"><img t-att-src="o.crest_src()" alt=""/></div>
+        <div class="hd_l"><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-out="o.issue_no or ''"/></span></div></div>
+    </t>
+    <t t-else="">
+        <div class="hd_c"/>
+        <div class="hd_l lft"><img t-att-src="o.crest_src()" alt=""/><div class="row"><span class="lb">رقم الصادر</span><span class="vl"><t t-out="o.issue_no or ''"/></span></div></div>
+    </t>
 </div>
 </template>
 
@@ -108,8 +115,8 @@
 <div class="row"><span class="lb">الأم وشهرتها</span><span class="vl"><t t-out="o.ar_name(o.mother, 'mother_ar')"/></span></div>
 <div class="row"><span class="lb">العرّاب</span><span class="vl"><t t-out="o.ar_name(o.godfather, 'godfather_ar')"/></span></div>
 <div class="row"><span class="lb">العرّابة</span><span class="vl"><t t-out="o.ar_name(o.godmother, 'godmother_ar')"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ الولادة</span><span class="vl"><t t-out="o.birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.birth_date)"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ العماد والتثبيت</span><span class="vl"><t t-out="o.baptism_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.baptism_date)"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ الولادة</span><span class="vl"><t t-out="o.birth_city_id.name or ''"/><t t-if="o.birth_city_id.name and o.ar_date(o.birth_date)"> - </t><t t-out="o.ar_date(o.birth_date)"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ العماد والتثبيت</span><span class="vl"><t t-out="o.baptism_city_id.name or ''"/><t t-if="o.baptism_city_id.name and o.ar_date(o.baptism_date)"> - </t><t t-out="o.ar_date(o.baptism_date)"/></span></div>
 <div class="row"><span class="lb">الكاهن المعمِّد</span><span class="vl"><t t-out="o.ar_name(o.priest, 'priest_ar')"/></span></div>
 <div class="row"><span class="lb wr">أعطيت هذه الشهادة عن سجل العماد المحفوظ في كنيسة الروم الملكيين الكاثوليك في بلدة</span><span class="vl"><t t-out="o.town_city_id.name or ''"/></span><span class="lb">للاعتماد عليها عند الاقتضاء</span></div>
 <t t-call="parish_records.pr_foot"/>
@@ -144,19 +151,19 @@
 
 <template id="marriage_doc"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-style="'page-break-before:always' if not o_first else None"><div class="page pr_doc" dir="rtl">
 <t t-call="parish_records.pr_style"/>
-<t t-call="parish_records.pr_head"/>
+<t t-call="parish_records.pr_head"><t t-set="crest_left" t-value="True"/></t>
 <div class="ttl">بيان إكليل</div>
 <p class="ct">(يرسل إلى المطرانية)</p>
 <div class="row"><span class="lb">اسم الزوج وشهرته</span><span class="vl"><t t-out="o.ar_name(o.name, 'name_ar')"/></span></div>
 <div class="row"><span class="lb">اسم والده</span><span class="vl"><t t-out="o.ar_name(o.groom_father, 'groom_father_ar')"/></span></div>
 <div class="row"><span class="lb">اسم والدته</span><span class="vl"><t t-out="o.ar_name(o.groom_mother, 'groom_mother_ar')"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ ولادته</span><span class="vl"><t t-out="o.groom_birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.groom_birth_date)"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ ولادته</span><span class="vl"><t t-out="o.groom_birth_city_id.name or ''"/><t t-if="o.groom_birth_city_id.name and o.ar_date(o.groom_birth_date)"> - </t><t t-out="o.ar_date(o.groom_birth_date)"/></span></div>
 <div class="row"><span class="lb">اسم الإشبين</span><span class="vl"><t t-out="o.ar_name(o.best_man, 'best_man_ar')"/></span></div>
 <div class="row"><span class="lb">اسم الزوجة وشهرتها</span><span class="vl"><t t-out="o.ar_name(o.bride, 'bride_ar')"/></span></div>
 <div class="row"><span class="lb">اسم والدها</span><span class="vl"><t t-out="o.ar_name(o.bride_father, 'bride_father_ar')"/></span></div>
 <div class="row"><span class="lb">اسم والدتها</span><span class="vl"><t t-out="o.ar_name(o.bride_mother, 'bride_mother_ar')"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ ولادتها</span><span class="vl"><t t-out="o.bride_birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.bride_birth_date)"/></span></div>
-<div class="row" t-if="o.bride_sect"><span class="lb">طائفتها</span><span class="vl"><t t-out="o.bride_sect"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ ولادتها</span><span class="vl"><t t-out="o.bride_birth_city_id.name or ''"/><t t-if="o.bride_birth_city_id.name and o.ar_date(o.bride_birth_date)"> - </t><t t-out="o.ar_date(o.bride_birth_date)"/></span></div>
+<div class="row"><span class="lb">طائفتها</span><span class="vl"><t t-out="o.bride_sect or ''"/></span></div>
 <div class="row"><span class="lb">اسم الإشبينة</span><span class="vl"><t t-out="o.ar_name(o.bridesmaid, 'bridesmaid_ar')"/></span></div>
 <div class="row"><span class="lb">مكان الإكليل</span><span class="vl"><t t-out="o.place_city_id.name or ''"/></span></div>
 <div class="row"><span class="lb">تاريخ الإكليل</span><span class="vl"><t t-out="o.ar_date(o.date)"/></span></div>
@@ -170,17 +177,17 @@
 
 <template id="death_doc"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-style="'page-break-before:always' if not o_first else None"><div class="page pr_doc" dir="rtl">
 <t t-call="parish_records.pr_style"/>
-<t t-call="parish_records.pr_head"/>
+<t t-call="parish_records.pr_head"><t t-set="crest_left" t-value="True"/></t>
 <div class="ttl">بيان وفاة</div>
 <p class="ct">(يرسل إلى المطرانية)</p>
 <div class="row"><span class="lb">اسم المتوفى وشهرته</span><span class="vl"><t t-out="o.ar_name(o.name, 'name_ar')"/></span></div>
 <div class="row"><span class="lb">اسم والده</span><span class="vl"><t t-out="o.ar_name(o.father, 'father_ar')"/></span></div>
 <div class="row"><span class="lb">اسم أمه</span><span class="vl"><t t-out="o.ar_name(o.mother, 'mother_ar')"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ ميلاده</span><span class="vl"><t t-out="o.birth_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.birth_date)"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ وفاته</span><span class="vl"><t t-out="o.death_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.death_date)"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ ميلاده</span><span class="vl"><t t-out="o.birth_city_id.name or ''"/><t t-if="o.birth_city_id.name and o.ar_date(o.birth_date)"> - </t><t t-out="o.ar_date(o.birth_date)"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ وفاته</span><span class="vl"><t t-out="o.death_city_id.name or ''"/><t t-if="o.death_city_id.name and o.ar_date(o.death_date)"> - </t><t t-out="o.ar_date(o.death_date)"/></span></div>
 <div class="row"><span class="lb">سبب الوفاة</span><span class="vl"><t t-out="o.cause or ''"/></span></div>
 <div class="row"><span class="lb">قبوله الأسرار</span><span class="vl"><t t-out="o.sacraments or ''"/></span></div>
-<div class="row r2"><span class="lb">مكان وتاريخ الجناز</span><span class="vl"><t t-out="o.funeral_city_id.name or ''"/></span><span class="lb">بتاريخ</span><span class="vl"><t t-out="o.ar_date(o.funeral_date)"/></span></div>
+<div class="row"><span class="lb">مكان وتاريخ الجناز</span><span class="vl"><t t-out="o.funeral_city_id.name or ''"/><t t-if="o.funeral_city_id.name and o.ar_date(o.funeral_date)"> - </t><t t-out="o.ar_date(o.funeral_date)"/></span></div>
 <div class="row"><span class="lb">مكان الدفن</span><span class="vl"><t t-out="o.burial_place or ''"/><t t-if="o.burial_place and o.burial_city_id"> - </t><t t-out="o.burial_city_id.name or ''"/></span></div>
 <div class="row"><span class="lb">الكاهن المجنِّز</span><span class="vl"><t t-out="o.ar_name(o.priest, 'priest_ar')"/></span></div>
 <div class="row"><span class="lb">تاريخ التحرير</span><span class="vl"><t t-out="o.ar_date(o.issue_date)"/></span></div>

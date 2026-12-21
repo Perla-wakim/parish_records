@@ -63,3 +63,21 @@
     }
 }
 /*rtl:end:ignore*/
+
+/* Drop-down lists (many2one autocomplete): transparent background, white text.
+   The list is rendered outside the form, so these rules are global. */
+.o-autocomplete--dropdown-menu,
+.o-autocomplete--dropdown-menu .o-autocomplete--dropdown-item,
+.o-autocomplete--dropdown-menu .dropdown-item,
+.o-autocomplete--dropdown-menu li,
+.o-autocomplete--dropdown-menu a {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+.o-autocomplete--dropdown-menu .dropdown-item:hover,
+.o-autocomplete--dropdown-menu .dropdown-item:focus,
+.o-autocomplete--dropdown-menu .dropdown-item.ui-state-active,
+.o-autocomplete--dropdown-menu .o-autocomplete--dropdown-item.active > a {
+    background: rgba(255, 255, 255, 0.18) !important;
+}
