@@ -1,7 +1,7 @@
 /*rtl:begin:ignore*/
 .o_form_view.pr_paper {
     /* On-screen: plain form (no paper background). The PDF keeps its own styling. */
-    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: transparent; }
+    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: white; }
     .o_form_sheet {
         direction: rtl; text-align: right;
         width: 100%; max-width: 100% !important; min-height: 0;
@@ -38,7 +38,7 @@
     }
     input:not([type="checkbox"]), textarea, .o_field_widget button, .o_field_widget span, .o_field_widget a {
         width: 100%; color: #111; font-size: 19px; text-align: right;
-        background: transparent; border: 0; box-shadow: none;
+        background: white; border: 0; box-shadow: none;
     }
     input:focus, textarea:focus { background: #eef5fc; }
     .o_field_invalid { background: #fdecec; }

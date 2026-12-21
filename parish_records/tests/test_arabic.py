@@ -264,7 +264,6 @@ class TestParishRecords(TransactionCase):
                 'baptism_date': fields.Date.to_string(today - timedelta(days=20)),
             })
 
-
     def test_certificate_saves_with_city_only(self):
         # A paper no longer needs a church from a list: the city is enough.
         city = self._city()
@@ -297,6 +296,135 @@ class TestParishRecords(TransactionCase):
         self.assertEqual(record.register_no, '١٢٣')
         record.write({'parish_text': 'رعية مار الياس'})
         self.assertEqual(record.parish_text, 'رعية مار الياس')
+
+    def test_baptism_print_data_has_all_fields_and_no_english_name(self):
+        city = self._city()
+        father = self._partner('John Father', gender='male')
+        mother = self._partner('Mary Mother', gender='female')
+        godfather = self._partner('GFather', gender='male')
+        godmother = self._partner('GMother', gender='female')
+        priest = self._partner('Priest Name', gender='male')
+        child = self._partner('Child Name', gender='male')
+        child.write({
+            'father_id': father.id,
+            'mother_id': mother.id,
+            'birth_city_id': city.id,
+            'birth_date': fields.Date.today() - timedelta(days=40),
+            'register_city_id': city.id,
+            'register_no': '١٢٣',
+        })
+        rec = self.env['parish.baptism'].create({
+            'name': child.id,
+            'baptism_name': 'بولس',
+            'city_id': city.id,
+            'baptism_city_id': city.id,
+            'baptism_date': fields.Date.to_string(fields.Date.today() - timedelta(days=20)),
+            'godfather': godfather.id,
+            'godmother': godmother.id,
+            'priest': priest.id,
+            'town_city_id': city.id,
+            'issue_city_id': city.id,
+            'issue_date': fields.Date.to_string(fields.Date.today() - timedelta(days=1)),
+            'parish_text': 'رعية القديس',
+        })
+        # All entered/derived fields used by the certificate are present.
+        self.assertTrue(rec.issue_no)
+        self.assertEqual(rec.register_city_id, city)
+        self.assertEqual(rec.register_no, '١٢٣')
+        self.assertEqual(rec.baptism_name, 'بولس')
+        self.assertEqual(rec.father, father)
+        self.assertEqual(rec.mother, mother)
+        self.assertEqual(rec.godfather, godfather)
+        self.assertEqual(rec.godmother, godmother)
+        self.assertEqual(rec.birth_city_id, city)
+        self.assertTrue(rec.birth_date)
+        self.assertEqual(rec.baptism_city_id, city)
+        self.assertTrue(rec.baptism_date)
+        self.assertEqual(rec.priest, priest)
+        self.assertEqual(rec.town_city_id, city)
+        self.assertEqual(rec.issue_city_id, city)
+        self.assertTrue(rec.issue_date)
+
+        # English names must not appear in printed Arabic-name output.
+        printed_values = [
+            rec.ar_name(rec.name, 'name_ar'),
+            rec.ar_name(rec.father, 'father_ar'),
+            rec.ar_name(rec.mother, 'mother_ar'),
+            rec.ar_name(rec.godfather, 'godfather_ar'),
+            rec.ar_name(rec.godmother, 'godmother_ar'),
+            rec.ar_name(rec.priest, 'priest_ar'),
+        ]
+        for value in printed_values:
+            self.assertTrue(value)
+            self.assertNotRegex(value, r'[A-Za-z]')
+
+        # The report template renders entered values and no English person names.
+        report = self.env.ref('parish_records.baptism_report')
+        html = self.env['ir.qweb']._render(report.report_name, {'docs': rec})
+        html_text = html.decode() if isinstance(html, (bytes, bytearray)) else str(html)
+        for english in ['John Father', 'Mary Mother', 'Child Name', 'Priest Name', 'GFather', 'GMother']:
+            self.assertNotIn(english, html_text)
+        for expected in ['بولس', city.name, rec.issue_no, rec.ar_date(rec.birth_date), rec.ar_date(rec.baptism_date), rec.ar_date(rec.issue_date)]:
+            self.assertIn(str(expected), html_text)
+        self.assertIn('رعية القديس', html_text)
+
+    def test_baptism_parent_cannot_be_same_person_by_id(self):
+        city = self._city()
+        same = self._partner('نفس الشخص', gender='male')
+        same.write({
+            'birth_city_id': city.id,
+            'birth_date': fields.Date.today() - timedelta(days=30),
+            'register_city_id': city.id,
+            'register_no': '١',
+        })
+        with self.assertRaises(ValidationError) as ctx:
+            self.env['parish.baptism'].create({
+                'name': same.id,
+                'baptism_name': 'اسم',
+                'city_id': city.id,
+                'father': same.id,
+                'mother': self._partner('أم مختلفة', gender='female').id,
+                'birth_city_id': city.id,
+                'birth_date': fields.Date.today() - timedelta(days=30),
+                'baptism_date': fields.Date.to_string(fields.Date.today() - timedelta(days=10)),
+                'register_city_id': city.id,
+                'register_no': '١',
+            })
+        msg = str(ctx.exception)
+        self.assertIn('لا يمكن', msg)
+        self.assertIn('cannot be their own', msg.lower())
+
+    def test_baptism_parent_cannot_be_same_person_by_normalized_arabic_name(self):
+        city = self._city()
+        # same Arabic name with diacritics/alef/ta-marbuta variants, different contacts
+        child = self._partner('Child', gender='male')
+        child.arabic_name = 'يوسف حنا'
+        father = self._partner('Father', gender='male')
+        father.arabic_name = 'يُوسُف حَنّا'  # diacritics + alef variant
+        mother = self._partner('Mother', gender='female')
+        mother.arabic_name = 'مريم سمعان'
+        child.write({
+            'birth_city_id': city.id,
+            'birth_date': fields.Date.today() - timedelta(days=30),
+            'register_city_id': city.id,
+            'register_no': '٢',
+        })
+        with self.assertRaises(ValidationError) as ctx:
+            self.env['parish.baptism'].create({
+                'name': child.id,
+                'baptism_name': 'اسم',
+                'city_id': city.id,
+                'father': father.id,
+                'mother': mother.id,
+                'birth_city_id': city.id,
+                'birth_date': fields.Date.today() - timedelta(days=30),
+                'baptism_date': fields.Date.to_string(fields.Date.today() - timedelta(days=10)),
+                'register_city_id': city.id,
+                'register_no': '٢',
+            })
+        msg = str(ctx.exception)
+        self.assertIn('لا يمكن', msg)
+        self.assertIn('cannot be their own', msg.lower())
 
     def test_user_access(self):
         group = self.env.ref('parish_records.group_user')

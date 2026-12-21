@@ -88,6 +88,34 @@ def _norm_name(value):
     return ' '.join((value or '').strip().casefold().split())
 
 
+_AR_DIACRITICS_RE = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
+
+
+def _norm_arabic_person_name(value):
+    """Normalize an Arabic personal name for identity comparison.
+
+    Normalizes spacing/case, removes diacritics/tatweel, and unifies common
+    alef/ya/ta-marbuta variants so the same name written with minor variants
+    is treated as the same person.
+    """
+    if not value:
+        return ''
+    text = ' '.join(str(value).strip().split()).casefold()
+    text = _AR_DIACRITICS_RE.sub('', text)
+    # Alef variants -> bare alef
+    text = text.translate(str.maketrans({
+        '\u0622': '\u0627',  # ALEF WITH MADDA ABOVE
+        '\u0623': '\u0627',  # ALEF WITH HAMZA ABOVE
+        '\u0625': '\u0627',  # ALEF WITH HAMZA BELOW
+        '\u0671': '\u0627',  # ALEF WASLA
+        '\u0649': '\u064A',  # ALEF MAKSURA -> YEH
+        '\u0629': '\u0647',  # TEH MARBUTA -> HEH
+        '\u0624': '\u0648',  # WAW WITH HAMZA ABOVE
+        '\u0626': '\u064A',  # YEH WITH HAMZA ABOVE
+    }))
+    return ' '.join(text.split())
+
+
 def _date(string, required=True):
     return fields.Date(string, required=required)
 
@@ -110,8 +138,44 @@ def _check_not_future(record):
             raise ValidationError('لا يمكن إدخال تاريخ في المستقبل في حقل: %s' % field.string)
 
 
+def _person_full_arabic_name(partner):
+    """Full Arabic name (given + surname) for identity comparisons."""
+    if not partner:
+        return ''
+    # Prefer explicit Arabic name; fallback to transliterated first+family name.
+    return (partner.arabic_name or '').strip() or partner._parish_base_arabic_name()
+
+
 def _validate_people(record):
     """Gender, uniqueness and duplicate-name rules for a certificate."""
+    # A person cannot be their own mother/father (by ID or by normalized full Arabic name).
+    subject_roles = {
+        'name': ('father', 'mother', 'groom_father', 'groom_mother'),
+        'bride': ('bride_father', 'bride_mother'),
+    }
+    for subject_field, parent_fields in subject_roles.items():
+        subject = record[subject_field] if subject_field in record._fields else False
+        if not subject:
+            continue
+        subject_name = _norm_arabic_person_name(_person_full_arabic_name(subject))
+        for parent_field in parent_fields:
+            if parent_field not in record._fields:
+                continue
+            parent = record[parent_field]
+            if not parent:
+                continue
+            same_id = parent.id == subject.id
+            parent_name = _norm_arabic_person_name(_person_full_arabic_name(parent))
+            same_name = bool(subject_name and parent_name and subject_name == parent_name)
+            if same_id or same_name:
+                role_label = 'الأم' if 'mother' in parent_field else 'الأب'
+                role_label_en = 'mother' if 'mother' in parent_field else 'father'
+                raise ValidationError(
+                    'لا يمكن أن يكون الشخص هو نفس %s.\n'
+                    'The same person cannot be their own %s.'
+                    % (role_label, role_label_en)
+                )
+
     seen = {}
     names_seen = {}
     names_seen_field = {}
