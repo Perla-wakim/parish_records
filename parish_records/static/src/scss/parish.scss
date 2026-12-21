@@ -1,7 +1,7 @@
 /*rtl:begin:ignore*/
 .o_form_view.pr_paper {
     /* On-screen: plain form (no paper background). The PDF keeps its own styling. */
-    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: transparent; }
+    .o_form_sheet_bg { width: 100%; max-width: 100%; padding: 0; background: white; }
     .o_form_sheet {
         direction: rtl; text-align: right;
         width: 100%; max-width: 100% !important; min-height: 0;
@@ -38,10 +38,9 @@
     }
     input:not([type="checkbox"]), textarea, .o_field_widget button, .o_field_widget span, .o_field_widget a {
         width: 100%; color: #111; font-size: 19px; text-align: right;
-        background: transparent; border: 0; box-shadow: none;
+        background: white; border: 0; box-shadow: none;
     }
     input:focus, textarea:focus { background: #eef5fc; }
-    .o_field_invalid { background: #fdecec; }
     .pr_half { width: 55%; }
     .pr_foot { margin-top: 26px; }
     .pr_sign_blank { display: flex; align-items: flex-end; gap: 15px; margin: 26px 0 10px; font-weight: bold;
@@ -50,5 +49,17 @@
     .pr_center { text-align: center; }
     .pr_end { text-align: left; font-weight: bold; margin-top: 24px; }
     small { display: block; border-top: 1px solid #555; margin-top: 22px; padding-top: 6px; font-size: 14px; }
+
+    /* Missing / invalid required fields: red. Declared last and with !important so the
+       white input background above can no longer hide it. */
+    .o_field_widget.o_field_invalid {
+        background: #fdecec !important;
+        border-bottom: 2px solid #dc3545 !important;
+        input, textarea, span, a, button, .o_input {
+            background: #fdecec !important;
+            color: #b02a37 !important;
+        }
+        input::placeholder, textarea::placeholder { color: #dc3545 !important; }
+    }
 }
 /*rtl:end:ignore*/

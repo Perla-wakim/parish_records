@@ -89,6 +89,7 @@ def _norm_name(value):
 
 
 _AR_DIACRITICS_RE = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
+_DECEASED_PREFIX_RE = re.compile(r'^\u0645\u0631\u062D\u0648\u0645[\u0629\u0647]?\s+')
 
 
 def _norm_arabic_person_name(value):
@@ -102,6 +103,8 @@ def _norm_arabic_person_name(value):
         return ''
     text = ' '.join(str(value).strip().split()).casefold()
     text = _AR_DIACRITICS_RE.sub('', text)
+    # "مرحوم / مرحومة" is added on printouts for deceased people; it is not part of the name.
+    text = _DECEASED_PREFIX_RE.sub('', text)
     # Alef variants -> bare alef
     text = text.translate(str.maketrans({
         '\u0622': '\u0627',  # ALEF WITH MADDA ABOVE
@@ -146,35 +149,60 @@ def _person_full_arabic_name(partner):
     return (partner.arabic_name or '').strip() or partner._parish_base_arabic_name()
 
 
-def _validate_people(record):
-    """Gender, uniqueness and duplicate-name rules for a certificate."""
-    # A person cannot be their own mother/father (by ID or by normalized full Arabic name).
-    subject_roles = {
-        'name': ('father', 'mother', 'groom_father', 'groom_mother'),
-        'bride': ('bride_father', 'bride_mother'),
-    }
-    for subject_field, parent_fields in subject_roles.items():
-        subject = record[subject_field] if subject_field in record._fields else False
-        if not subject:
+# child field -> parent fields (the child must not be the same person as any of them)
+_PARENT_CHECKS = {
+    'name': ('father', 'mother', 'groom_father', 'groom_mother'),
+    'bride': ('bride_father', 'bride_mother'),
+}
+
+
+def _normalized_full_name(record, person_field):
+    """Normalized Arabic full name of a person field of a certificate.
+
+    The Arabic text that is printed (``<field>_ar``) is used first, so a person
+    typed without a linked contact is still compared; otherwise the contact's
+    Arabic full name is used.
+    """
+    text_field = person_field + '_ar'
+    text = record[text_field] if text_field in record._fields else ''
+    return _norm_arabic_person_name(text or _person_full_arabic_name(record[person_field]))
+
+
+def _check_not_own_parent(record):
+    """Reject a record where the child is their own father or mother.
+
+    Linked contacts are compared by ID. When a person is not linked (or the
+    contacts differ) the normalized Arabic full names are compared instead.
+    """
+    for child_field, parent_fields in _PARENT_CHECKS.items():
+        if child_field not in record._fields:
             continue
-        subject_name = _norm_arabic_person_name(_person_full_arabic_name(subject))
+        child = record[child_field]
+        child_name = _normalized_full_name(record, child_field)
         for parent_field in parent_fields:
             if parent_field not in record._fields:
                 continue
             parent = record[parent_field]
-            if not parent:
-                continue
-            same_id = parent.id == subject.id
-            parent_name = _norm_arabic_person_name(_person_full_arabic_name(parent))
-            same_name = bool(subject_name and parent_name and subject_name == parent_name)
-            if same_id or same_name:
-                role_label = 'الأم' if 'mother' in parent_field else 'الأب'
-                role_label_en = 'mother' if 'mother' in parent_field else 'father'
+            if child and parent and child.id == parent.id:
+                same = True
+            else:
+                parent_name = _normalized_full_name(record, parent_field)
+                same = bool(child_name and parent_name and child_name == parent_name)
+            if same:
+                if 'mother' in parent_field:
+                    raise ValidationError(
+                        'لا يمكن أن يكون الشخص أمّاً لنفسه.\n'
+                        'A person cannot be their own mother.'
+                    )
                 raise ValidationError(
-                    'لا يمكن أن يكون الشخص هو نفس %s.\n'
-                    'The same person cannot be their own %s.'
-                    % (role_label, role_label_en)
+                    'لا يمكن أن يكون الشخص أباً لنفسه.\n'
+                    'A person cannot be their own father.'
                 )
+
+
+def _validate_people(record):
+    """Gender, uniqueness and duplicate-name rules for a certificate."""
+    _check_not_own_parent(record)
 
     seen = {}
     names_seen = {}
