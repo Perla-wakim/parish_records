@@ -136,3 +136,46 @@ class ResPartner(models.Model):
         if self.env.context.get('parish_certificate_name'):
             for partner in self:
                 partner.display_name = partner._parish_certificate_name() or partner.display_name
+
+
+class ResPartnerParishRecords(models.Model):
+    _inherit = 'res.partner'
+
+    parish_baptism_count = fields.Integer(compute='_compute_parish_counts', groups='parish_records.group_user')
+    parish_freestatus_count = fields.Integer(compute='_compute_parish_counts', groups='parish_records.group_user')
+    parish_marriage_count = fields.Integer(compute='_compute_parish_counts', groups='parish_records.group_user')
+    parish_death_count = fields.Integer(compute='_compute_parish_counts', groups='parish_records.group_user')
+
+    def _parish_record_domain(self, model):
+        self.ensure_one()
+        if model == 'parish.marriage':
+            return ['|', ('name', '=', self.id), ('bride', '=', self.id)]
+        return [('name', '=', self.id)]
+
+    def _compute_parish_counts(self):
+        for partner in self:
+            partner.parish_baptism_count = self.env['parish.baptism'].search_count(
+                partner._parish_record_domain('parish.baptism')) if partner.id else 0
+            partner.parish_freestatus_count = self.env['parish.freestatus'].search_count(
+                partner._parish_record_domain('parish.freestatus')) if partner.id else 0
+            partner.parish_marriage_count = self.env['parish.marriage'].search_count(
+                partner._parish_record_domain('parish.marriage')) if partner.id else 0
+            partner.parish_death_count = self.env['parish.death'].search_count(
+                partner._parish_record_domain('parish.death')) if partner.id else 0
+
+    def action_parish_baptism(self):
+        return self._parish_open('parish.baptism', 'baptism')
+
+    def action_parish_freestatus(self):
+        return self._parish_open('parish.freestatus', 'freestatus')
+
+    def action_parish_marriage(self):
+        return self._parish_open('parish.marriage', 'marriage')
+
+    def action_parish_death(self):
+        return self._parish_open('parish.death', 'death')
+
+    def _parish_open(self, model, kind):
+        action = self.env['ir.actions.act_window']._for_xml_id('parish_records.%s_action' % kind)
+        action['domain'] = self._parish_record_domain(model)
+        return action

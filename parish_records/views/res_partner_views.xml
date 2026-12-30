@@ -4,6 +4,20 @@
     <field name="model">res.partner</field>
     <field name="inherit_id" ref="base.view_partner_form"/>
     <field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_parish_baptism" type="object" class="oe_stat_button" icon="fa-tint" groups="parish_records.group_user" invisible="not parish_baptism_count">
+                    <field name="parish_baptism_count" widget="statinfo" string="المعمودية"/>
+                </button>
+                <button name="action_parish_freestatus" type="object" class="oe_stat_button" icon="fa-file-text-o" groups="parish_records.group_user" invisible="not parish_freestatus_count">
+                    <field name="parish_freestatus_count" widget="statinfo" string="مطلق حال"/>
+                </button>
+                <button name="action_parish_marriage" type="object" class="oe_stat_button" icon="fa-heart" groups="parish_records.group_user" invisible="not parish_marriage_count">
+                    <field name="parish_marriage_count" widget="statinfo" string="الإكليل"/>
+                </button>
+                <button name="action_parish_death" type="object" class="oe_stat_button" icon="fa-book" groups="parish_records.group_user" invisible="not parish_death_count">
+                    <field name="parish_death_count" widget="statinfo" string="الوفاة"/>
+                </button>
+        </xpath>
         <xpath expr="//sheet" position="inside">
             <group string="بيانات الشهادة">
                 <group>

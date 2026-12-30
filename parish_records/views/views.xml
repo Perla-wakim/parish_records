@@ -17,6 +17,8 @@
 <record id="baptism_form" model="ir.ui.view"><field name="name">baptism.form</field><field name="model">parish.baptism</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
   <div class="pr_actions"><button name="%(parish_records.baptism_report)d" type="action" string="طباعة PDF" icon="fa-print" class="btn-primary"/></div>
+  <field name="has_duplicate" invisible="1"/>
+  <div class="alert alert-warning" role="alert" invisible="not has_duplicate">تنبيه: يوجد سجل معمودية آخر لهذا الشخص.</div>
     <div class="pr_header">
    <div class="pr_header_right">
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><div class="pr_parish_text"><field name="parish_text" placeholder="اسم الكنيسة"/></div><field name="city_id" options="{'no_create': true}"/></div></div>
@@ -118,6 +120,8 @@
 <record id="death_form" model="ir.ui.view"><field name="name">death.form</field><field name="model">parish.death</field>
 <field name="arch" type="xml"><form class="pr_paper"><sheet>
   <div class="pr_actions"><button name="%(parish_records.death_report)d" type="action" string="طباعة PDF" icon="fa-print" class="btn-primary"/></div>
+  <field name="has_duplicate" invisible="1"/>
+  <div class="alert alert-warning" role="alert" invisible="not has_duplicate">تنبيه: يوجد سجل وفاة آخر لهذا الشخص.</div>
     <div class="pr_header">
    <div class="pr_header_right">
     <div class="pr_diocese">أبرشية صيدا ودير القمر وتوابعهما<br/>للروم الملكيين الكاثوليك<div class="pr_parish"><span>رعية</span><div class="pr_parish_text"><field name="parish_text" placeholder="اسم الكنيسة"/></div><field name="city_id" options="{'no_create': true}"/></div></div>
@@ -171,4 +175,10 @@
 <menuitem groups="parish_records.group_user" id="freestatus_menu" name="مطلق حال" parent="parish_root" action="freestatus_action"/>
 <menuitem groups="parish_records.group_user" id="marriage_menu" name="بيان إكليل" parent="parish_root" action="marriage_action"/>
 <menuitem groups="parish_records.group_user" id="death_menu" name="بيان وفاة" parent="parish_root" action="death_action"/>
+<record id="summary_pivot" model="ir.ui.view"><field name="name">summary.pivot</field><field name="model">parish.summary</field>
+<field name="arch" type="xml"><pivot string="الملخص السنوي" sample="1"><field name="year" type="row"/><field name="kind" type="col"/></pivot></field></record>
+<record id="summary_list" model="ir.ui.view"><field name="name">summary.list</field><field name="model">parish.summary</field>
+<field name="arch" type="xml"><list><field name="year"/><field name="kind"/></list></field></record>
+<record id="summary_action" model="ir.actions.act_window"><field name="name">الملخص السنوي</field><field name="res_model">parish.summary</field><field name="view_mode">pivot,list</field></record>
+<menuitem groups="parish_records.group_manager" id="summary_menu" name="الملخص السنوي" parent="parish_root" action="summary_action"/>
 </odoo>

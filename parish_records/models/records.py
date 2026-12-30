@@ -563,6 +563,15 @@ class ParishBaptism(models.Model):
         'mail.thread', 'mail.activity.mixin',
     ]
     _description = 'شهادة ولادة وعماد'
+    has_duplicate = fields.Boolean(compute='_compute_has_duplicate', compute_sudo=True)
+
+    @api.depends('name')
+    def _compute_has_duplicate(self):
+        """Another record of this kind already exists for the same person."""
+        for rec in self:
+            rec.has_duplicate = bool(rec.name) and bool(self.search_count(
+                [('name', '=', rec.name.id), ('id', '!=', rec._origin.id)], limit=1))
+
     _gender_map = {
         'father': 'male', 'mother': 'female',
         'godfather': 'male', 'godmother': 'female', 'priest': 'male',
@@ -921,6 +930,15 @@ class ParishDeath(models.Model):
     # it in the header is typed by the user (parish_text, see the header mixin).
     city_id = fields.Many2one('parish.city', 'المدينة')
     _description = 'بيان وفاة'
+    has_duplicate = fields.Boolean(compute='_compute_has_duplicate', compute_sudo=True)
+
+    @api.depends('name')
+    def _compute_has_duplicate(self):
+        """Another record of this kind already exists for the same person."""
+        for rec in self:
+            rec.has_duplicate = bool(rec.name) and bool(self.search_count(
+                [('name', '=', rec.name.id), ('id', '!=', rec._origin.id)], limit=1))
+
     _gender_map = {
         'father': 'male', 'mother': 'female', 'priest': 'male',
     }

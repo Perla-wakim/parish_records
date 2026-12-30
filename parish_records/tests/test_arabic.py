@@ -442,3 +442,19 @@ class TestParishRecords(TransactionCase):
         self.assertFalse(Death.with_user(second).search([('id', '=', record.id)]))
         with self.assertRaises(AccessError):
             record.with_user(first).unlink()
+
+    def test_duplicate_warning_contact_buttons_and_summary(self):
+        values = self._values()
+        fields_ = self.env['parish.death']._fields
+        vals = {k: v for k, v in values.items() if k in fields_}
+        vals.update(city_id=self._city().id, cause='مرض', sacraments='نعم')
+        first = self.env['parish.death'].create(vals)
+        self.assertFalse(first.has_duplicate)
+        second = self.env['parish.death'].create(vals)
+        self.assertTrue(second.has_duplicate)
+        partner = first.name
+        self.assertEqual(partner.parish_death_count, 2)
+        self.assertEqual(partner.action_parish_death()['domain'], [('name', '=', partner.id)])
+        year = first.death_date.strftime('%Y')
+        lines = self.env['parish.summary'].search([('kind', '=', 'death'), ('year', '=', year)])
+        self.assertEqual(len(lines), 1, 'the same death printed twice counts once')

@@ -12,3 +12,4 @@ access_marriage_user,marriage own,parish.marriage,parish_records.group_user,cru,
 access_marriage_manager,marriage all,parish.marriage,parish_records.group_manager,crud,
 access_death_user,death own,parish.death,parish_records.group_user,cru,"[('create_uid', '=', user.id)]"
 access_death_manager,death all,parish.death,parish_records.group_manager,crud,
+access_summary_manager,summary managers,parish.summary,parish_records.group_manager,r,
