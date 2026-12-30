@@ -5,7 +5,7 @@
     .o_form_sheet {
         direction: rtl; text-align: right;
         width: 100%; max-width: 100% !important; min-height: 0;
-        margin: 0; padding: 0;
+        margin: 0; padding: 0 24px 24px;
         background: white; color: #111; font-size: 19px; line-height: 1.5;
         box-shadow: none;
     }
@@ -14,7 +14,8 @@
     /* Header: diocese text + parish on the right, crest in the middle, number on the left */
     .pr_header {
         display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
-        margin-bottom: 8px; padding-bottom: 4px;
+        margin-bottom: 8px; padding-bottom: 10px;
+        border-bottom: 2px solid #2f4a6d;
         img { width: 100px; }
     }
     .pr_header_right { text-align: right; flex: 1; font-weight: bold; }
@@ -24,13 +25,14 @@
         > .o_field_widget { width: auto; min-width: 120px; flex: 1; }
         > .pr_parish_text { min-width: 180px; flex: 1; }
     }
-    h2 { text-align: center; color: #111; font-size: 32px; font-weight: bold; margin: 26px 0 22px; }
+    h2 { text-align: center; color: #2f4a6d; font-size: 32px; font-weight: bold; margin: 26px 0 28px; }
 
     /* Rows: label, then a thin line carrying the value, like the printed paper */
     .pr_row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 14px;
         > span, > b { white-space: nowrap; }
         > .o_field_widget:not(.o_field_boolean) { flex: 1; width: auto; min-width: 0; margin: 0;
-            border-bottom: 1px solid #777; }
+            border-bottom: 1px solid #b8c0cc; transition: border-color 0.2s; }
+        > .o_field_widget:not(.o_field_boolean):focus-within { border-bottom: 2px solid #2f4a6d; }
     }
     .pr_text { flex-wrap: wrap; line-height: 2.2;
         > span { white-space: normal; }
@@ -50,6 +52,15 @@
     .pr_end { text-align: left; font-weight: bold; margin-top: 24px; }
     small { display: block; border-top: 1px solid #555; margin-top: 22px; padding-top: 6px; font-size: 14px; }
 
+    @media (max-width: 768px) {
+        .o_form_sheet { padding: 0 12px 16px; font-size: 16px; }
+        .pr_header { flex-wrap: wrap; gap: 10px; img { width: 70px; } }
+        .pr_row { flex-wrap: wrap; > span, > b { white-space: normal; }
+            > .o_field_widget:not(.o_field_boolean) { min-width: 180px; } }
+        .pr_half { width: 100%; }
+        h2 { font-size: 24px; }
+    }
+
     /* Missing / invalid required fields: red. Declared last and with !important so the
        white input background above can no longer hide it. */
     .o_field_widget.o_field_invalid {
@@ -64,20 +75,20 @@
 }
 /*rtl:end:ignore*/
 
-/* Drop-down lists (many2one autocomplete): transparent background, white text.
-   The list is rendered outside the form, so these rules are global. */
-.o-autocomplete--dropdown-menu,
-.o-autocomplete--dropdown-menu .o-autocomplete--dropdown-item,
-.o-autocomplete--dropdown-menu .dropdown-item,
-.o-autocomplete--dropdown-menu li,
-.o-autocomplete--dropdown-menu a {
-    background: grey !important;
-    background-color: transparent !important;
-    color: #fff !important;
-}
-.o-autocomplete--dropdown-menu .dropdown-item:hover,
-.o-autocomplete--dropdown-menu .dropdown-item:focus,
-.o-autocomplete--dropdown-menu .dropdown-item.ui-state-active,
-.o-autocomplete--dropdown-menu .o-autocomplete--dropdown-item.active > a {
-    background: rgba(255, 255, 255, 0.18) !important;
+/* Drop-down lists (many2one autocomplete): grey background, white text.
+   The list is rendered outside the form, so it is matched through the body,
+   and only while a certificate is open. */
+body:has(.pr_paper) .o-autocomplete--dropdown-menu {
+    background-color: #5b6270 !important;
+    border-radius: 6px;
+    .o-autocomplete--dropdown-item, .dropdown-item, li, a {
+        background-color: transparent !important;
+        color: #fff !important;
+    }
+    .dropdown-item:hover,
+    .dropdown-item:focus,
+    .dropdown-item.ui-state-active,
+    .o-autocomplete--dropdown-item.active > a {
+        background-color: rgba(255, 255, 255, 0.18) !important;
+    }
 }

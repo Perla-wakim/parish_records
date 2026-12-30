@@ -504,6 +504,11 @@ class ParishPeopleMixin(models.AbstractModel):
             _validate_people(record)
         return result
 
+    def image_src(self, filename):
+        """A picture from static/description embedded in the PDF."""
+        with file_open('parish_records/static/description/' + filename, 'rb') as handle:
+            return 'data:image/png;base64,' + base64.b64encode(handle.read()).decode()
+
     def crest_src(self):
         """The diocese crest embedded in the PDF (no external image request)."""
         with file_open('parish_records/static/description/crest.png', 'rb') as handle:
